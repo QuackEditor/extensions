@@ -31,7 +31,7 @@ class RegistryTests(unittest.TestCase):
 
     def fake(self, path):
         data = json.dumps(self.manifest).encode()
-        readme = b"## Usage\n\nHello **Quack** [Source](main.ts)"
+        readme = b"## Usage\r\n\r\nHello **Quack** [Source](main.ts)\r\n"
         # A solid 1600 × 20 PNG.
         shot = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAABkAAAAAUAQAAAAD9uMzRAAAAG0lEQVRIx+3BMQEAAADCoPVPbQ0PoAAAAIBHAw+0AAEhOfaAAAAAAElFTkSuQmCC")
         if path == "duck/pond":
@@ -43,7 +43,8 @@ class RegistryTests(unittest.TestCase):
             return dict(truncated=False, tree=[
                 dict(type="blob", mode="100644", sha=sha, size=len(content), path=name)
                 for name, sha, content in [("quack.json", PIN, data), ("main.ts", "d"*40, data),
-                                           ("preview.png", "e"*40, shot), ("README.md", "f"*40, readme)]])
+                                           ("preview.png", "e"*40, shot), ("README", "d"*40, data),
+                                           ("README.md", "f"*40, readme)]])
         if path.endswith("/blobs/" + "f"*40):
             return dict(content=base64.b64encode(readme).decode())
         if path.endswith("/blobs/" + "e"*40):
@@ -59,9 +60,8 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(value["commit"], PIN)
             self.assertEqual(value["version"], "1.10.0")
             self.assertEqual(value["readme"], "Usage\n\nHello Quack Source")
-            self.assertEqual(value["readmeRuns"][0]["Level"], 2)
-            self.assertEqual(value["readmeRuns"][1]["Start"], 13)
-            self.assertEqual(value["readmeRuns"][2]["URL"], f"{URL}/blob/{PIN}/main.ts")
+            self.assertEqual(value["readmeMarkdown"], "## Usage\r\n\r\nHello **Quack** [Source](main.ts)\r\n")
+            self.assertNotIn("readmeRuns", value)
             self.assertEqual(value["categories"], ["Git"])
             self.assertEqual(value["repository"], URL + ".git")
             self.manifest["permissions"] = dict(project="write")
