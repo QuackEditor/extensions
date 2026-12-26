@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quack Extensions entry (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "repository": {
+      "type": "string",
+      "pattern": "^https://github[.]com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+    },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "delisted": { "const": true }
+  },
+  "oneOf": [
+    { "required": ["repository"], "not": { "required": ["delisted"] } },
+    { "required": ["delisted"], "maxProperties": 1 }
+  ]
+}

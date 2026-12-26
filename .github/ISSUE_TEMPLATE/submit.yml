@@ -1,0 +1,12 @@
+name: Publish a Quack extension
+description: Submit a public GitHub repository for maintainer review.
+title: "[Extension] "
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Git repository
+      description: Put quack.json at the repository root. Submit only the HTTPS URL.
+      placeholder: https://github.com/owner/extension
+    validations:
+      required: true
