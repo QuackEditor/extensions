@@ -145,11 +145,19 @@ def collect(entry, out, expected=None):
                       t for t in info.get("topics", []) if len(t) <= 40 and t not in ("quack", "quack-extension")
                   ][:10] or ["Language servers" if manifest.get("languageServers") else "Tools"],
                   issues=url + "/issues" if info.get("has_issues") else "")
-    for path in sorted(files):
-        if path.lower() in ("readme.md", "readme") and files[path]["size"] <= 65536:
-            text = tool("readme", blob(path, 65536))
-            result["readme"] = text[:65536].decode("utf-8", "ignore")
-            break
+    # Keep Markdown intact, including whitespace and original line endings.
+    # Older editors only display the plain-text field.
+    for path in sorted(files, key=lambda p: (p.lower() != "readme.md", p)):
+        if path.lower() not in ("readme.md", "readme") or files[path]["size"] > 65536:
+            continue
+        source = blob(path, 65536)
+        if path.lower() == "readme.md":
+            result["readmeMarkdown"] = source.decode("utf-8")
+            source = tool("readme", source)
+        else:
+            source = source.replace(b"\r\n", b"\n").replace(b"\t", b"    ")
+        result["readme"] = source[:65536].decode("utf-8", "ignore")
+        break
 
     def image(data):
         if len(data) > 2 << 20:

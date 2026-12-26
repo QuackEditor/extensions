@@ -32,7 +32,7 @@ The generator reads the existing manifest, including `id`, `name`, `description`
 }
 ```
 
-Use a PNG or JPEG under 4 MiB for each file, up to six screenshots. For sharp previews, capture at 2× scale with a long edge of up to 2400 pixels. The generator resizes and re-encodes images. Missing metadata falls back to repository owner, license, description and topics. The API number describes compatibility. Put documentation in a root README.md of at most 64 KiB. Quack flattens Markdown to plain text, ignores embedded HTML and uses only declared screenshots.
+Use a PNG or JPEG under 4 MiB for each file, up to six screenshots. For sharp previews, capture at 2× scale with a long edge of up to 2400 pixels. The generator resizes and re-encodes images. Missing metadata falls back to repository owner, license, description and topics. The API number describes compatibility. Put documentation in a root README.md of at most 64 KiB. Quack displays Markdown headings, lists, tables, quotes, code, emphasis and web links. The editor and website ignore embedded HTML and show only declared screenshots.
 
 ## Review and delisting
 
@@ -41,9 +41,9 @@ Use a PNG or JPEG under 4 MiB for each file, up to six screenshots. For sharp pr
 * Look for spoofed publisher IDs, repository transfers, unsafe commands and surprising privileges. Keep the existing repository for a given ID. Check the commit recorded in the build. Report suspected compromise privately to maintainers before disclosing details.
 * For an urgent removal, replace the entry with `{"delisted":true}` and merge the change. The next publication removes the listing and reserves its ID. Run **Quack Extensions directory** in Quack to refresh the website immediately. Otherwise it refreshes every four hours. Online editors pick this up on refresh. Offline copies can be stale. Notify affected users to disable and uninstall the extension. The registry cannot delete local code or revoke a direct Git URL.
 
-## Format 1 and independent registries
+## Registry format 1
 
-Serve a UTF-8 JSON object at an HTTPS URL. Static hosting on an internal network works too. In **Settings → Extensions → Registries**, add its full URL. The client never calls the GitHub API. A different generator can use any host that supports HTTPS Git fetch by commit.
+Quack reads the official [JSON index](https://quackeditor.com/extensions/registry.json). It searches locally and never calls the GitHub API for discovery.
 
 ```json
 {
@@ -55,16 +55,17 @@ Serve a UTF-8 JSON object at an HTTPS URL. Static hosting on an internal network
     "repository": "https://git.example.org/pond/tools.git",
     "commit": "0123456789abcdef0123456789abcdef01234567",
     "issues": "https://git.example.org/pond/tools/issues",
-    "tag": "v1.2.0", "stars": 12, "readme": "Plain text"
+    "tag": "v1.2.0", "stars": 12, "readme": "Setup", "readmeMarkdown": "## Setup"
   }],
   "delisted": ["pond.obsolete"]
 }
 ```
 
 * `format` and `extensions` are required. The required entry fields are `id`, `name`, `version`, `api`, `repository` and `commit`. Use a unique lowercase publisher ID and numeric three-part version. Keep metadata on one line. The README may contain line breaks. URLs must use HTTPS and a plain path without credentials, redirects, escapes, query or fragment.
+* `readmeMarkdown` contains the original UTF-8 source of the root `README.md` at the listed commit, up to 64 KiB. Quack and the website parse it with the same Markdown renderer. Relative links point to that commit. The `readme` field provides plain text for older clients. An extensionless `README` supplies only plain text.
 * Optional `icon` and `screenshots` in the **index** contain a lowercase SHA-256 digest and an array of digests respectively. Serve each PNG at `images/<digest>.png` relative to the index. Keep it within 1200 × 1200 and 2 MiB.
 * Optional `screenshots2x` maps each screenshot digest with a higher-resolution variant to that variant’s digest. The directory uses these PNGs on high-density displays and links to them at full size. Keep each within 2400 × 2400 and 2 MiB.
-* Limit the index to 8 MiB and 5,000 IDs, including optional `delisted` IDs. The official index has priority, followed by additional indexes in configuration order. The first occurrence of an ID wins, including a delisting. Changing a listing cannot change an installed repository.
+* Limit the index to 8 MiB and 5,000 IDs, including optional `delisted` IDs. An ID can appear only once, including delistings. Changing a listing cannot change an installed repository.
 
 ## Build and fork
 
