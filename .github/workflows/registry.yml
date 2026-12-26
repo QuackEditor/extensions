@@ -1,0 +1,90 @@
+name: Quack Extensions
+on:
+  issues:
+    types: [opened, edited]
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '21 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    name: Validate registry
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[Extension]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: QuackEditor/Quack
+          ref: main
+          path: quack-source
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: quack-source/go.mod
+          cache-dependency-path: quack-source/go.sum
+      - name: Build Quack's data-only validator
+        working-directory: quack-source
+        run: go build -o ../quack-registry ./cmd/quack-registry
+      - name: Check submission
+        if: github.event_name == 'issues'
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 registry.py --issue > "$GITHUB_STEP_SUMMARY"
+      - name: Validate entries and build the directory
+        if: github.event_name != 'issues'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 -m unittest test_registry
+          if [ "$EVENT" = pull_request ]; then
+            python3 registry.py
+          else
+            python3 registry.py --publish
+          fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        if: github.ref == 'refs/heads/main' && github.event_name != 'issues'
+        with:
+          path: public
+
+  submission:
+    needs: registry
+    if: always() && github.event_name == 'issues' && needs.registry.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Report validation for maintainer review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          RESULT: ${{ needs.registry.result }}
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Validation result — $RESULT. [See the checks and proposed entry]($url). A maintainer must approve the pull request before publication."
+
+  publish:
+    needs: registry
+    if: github.ref == 'refs/heads/main' && github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
