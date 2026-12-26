@@ -65,14 +65,14 @@ jobs:
     permissions:
       issues: write
     steps:
-      - name: Report validation for maintainer review
+      - name: Report validation to the submitter
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}
           RESULT: ${{ needs.registry.result }}
         run: |
           url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Validation result — $RESULT. [See the checks and proposed entry]($url). A maintainer must approve the pull request before publication."
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Validation result — $RESULT. [See the checks and proposed entry]($url). After the entry merges into main, the next successful build publishes it."
 
   publish:
     needs: registry

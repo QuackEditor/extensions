@@ -214,7 +214,7 @@ def submission(body, out):
     query = urllib.parse.urlencode(dict(filename=f"entries/{name}.json",
                                         value=json.dumps(entry, indent=2) + "\n"))
     link = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/new/main?{query}"
-    print(f"Validated `{name}` at `{result['commit']}`. [Propose the entry]({link}) in a pull request for maintainer review.")
+    print(f"Validated `{name}` at `{result['commit']}`. [Propose the entry]({link}) in a pull request. The next successful build after merge publishes the listing.")
 
 
 if __name__ == "__main__":
