@@ -151,8 +151,7 @@ def collect(entry, out, expected=None):
             result["readme"] = text[:65536].decode("utf-8", "ignore")
             break
 
-    def image(kind, path):
-        data = tool(kind, blob(path, 4 << 20))
+    def image(data):
         if len(data) > 2 << 20:
             raise ValueError("image exceeds 2 MiB after resizing")
         digest = hashlib.sha256(data).hexdigest()
@@ -161,8 +160,16 @@ def collect(entry, out, expected=None):
         return digest
 
     if manifest.get("icon"):
-        result["icon"] = image("icon", manifest["icon"])
-    result["screenshots"] = [image("screenshot", path) for path in manifest.get("screenshots", [])]
+        result["icon"] = image(tool("icon", blob(manifest["icon"], 4 << 20)))
+    result["screenshots"] = []
+    for path in manifest.get("screenshots", []):
+        raw = blob(path, 4 << 20)
+        normal = tool("screenshot", raw)
+        digest = image(normal)
+        result["screenshots"].append(digest)
+        hi = tool("screenshot2x", raw)
+        if hi != normal and len(hi) <= 2 << 20:
+            result.setdefault("screenshots2x", {})[digest] = image(hi)
     encode([result], [])
     return result
 
