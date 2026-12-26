@@ -1,6 +1,6 @@
 # Quack Extensions
 
-[Browse extensions](https://quackeditor.com/extensions/) · [Submit a repository](https://github.com/QuackEditor/extensions/issues/new?template=submit.yml) · [Download registry.json](https://quackeditor.github.io/extensions/registry.json)
+[Browse extensions](https://quackeditor.com/extensions/) · [Submit a repository](https://github.com/QuackEditor/extensions/issues/new?template=submit.yml) · [Download registry.json](https://quackeditor.com/extensions/registry.json)
 
 Authors keep their code in their own Git repositories. This project publishes a searchable index. Quack downloads the selected commit straight from its author. **Extensions run third-party code.** Review the source and permissions before installing. Inclusion carries no security guarantee.
 
@@ -32,7 +32,7 @@ The generator reads the existing manifest, including `id`, `name`, `description`
 }
 ```
 
-Use a PNG or JPEG under 4 MiB for each file, up to six screenshots. The generator resizes and re-encodes images. Missing metadata falls back to repository owner, license, description and topics. The API number describes compatibility. Put documentation in a root README.md of at most 64 KiB. Quack flattens Markdown to plain text, ignores embedded HTML and uses only declared screenshots.
+Use a PNG or JPEG under 4 MiB for each file, up to six screenshots. For sharp previews, capture at 2× scale with a long edge of up to 2400 pixels. The generator resizes and re-encodes images. Missing metadata falls back to repository owner, license, description and topics. The API number describes compatibility. Put documentation in a root README.md of at most 64 KiB. Quack flattens Markdown to plain text, ignores embedded HTML and uses only declared screenshots.
 
 ## Review and delisting
 
@@ -63,6 +63,7 @@ Serve a UTF-8 JSON object at an HTTPS URL. Static hosting on an internal network
 
 * `format` and `extensions` are required. The required entry fields are `id`, `name`, `version`, `api`, `repository` and `commit`. Use a unique lowercase publisher ID and numeric three-part version. Keep metadata on one line. The README may contain line breaks. URLs must use HTTPS and a plain path without credentials, redirects, escapes, query or fragment.
 * Optional `icon` and `screenshots` in the **index** contain a lowercase SHA-256 digest and an array of digests respectively. Serve each PNG at `images/<digest>.png` relative to the index. Keep it within 1200 × 1200 and 2 MiB.
+* Optional `screenshots2x` maps each screenshot digest with a higher-resolution variant to that variant’s digest. The directory uses these PNGs on high-density displays and links to them at full size. Keep each within 2400 × 2400 and 2 MiB.
 * Limit the index to 8 MiB and 5,000 IDs, including optional `delisted` IDs. The official index has priority, followed by additional indexes in configuration order. The first occurrence of an ID wins, including a delisting. Changing a listing cannot change an installed repository.
 
 ## Build and fork

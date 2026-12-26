@@ -1,5 +1,6 @@
 import base64
 import contextlib
+import hashlib
 import io
 import os
 import json
@@ -30,6 +31,8 @@ class RegistryTests(unittest.TestCase):
 
     def fake(self, path):
         data = json.dumps(self.manifest).encode()
+        # A solid 1600 × 20 PNG.
+        shot = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAABkAAAAAUAQAAAAD9uMzRAAAAG0lEQVRIx+3BMQEAAADCoPVPbQ0PoAAAAIBHAw+0AAEhOfaAAAAAAElFTkSuQmCC")
         if path == "duck/pond":
             return self.info
         if "/tags?" in path:
@@ -37,8 +40,11 @@ class RegistryTests(unittest.TestCase):
                     [("1.9.0", "b"*40), ("1.10.0", PIN), ("1.11.0-beta", "c"*40)]]
         if path.endswith("/trees/" + PIN + "?recursive=1"):
             return dict(truncated=False, tree=[
-                dict(type="blob", mode="100644", sha=sha, size=len(data), path=name)
-                for name, sha in [("quack.json", PIN), ("main.ts", "d"*40)]])
+                dict(type="blob", mode="100644", sha=sha, size=len(content), path=name)
+                for name, sha, content in [("quack.json", PIN, data), ("main.ts", "d"*40, data),
+                                           ("preview.png", "e"*40, shot)]])
+        if path.endswith("/blobs/" + "e"*40):
+            return dict(content=base64.b64encode(shot).decode())
         if path.endswith("/blobs/" + PIN):
             return dict(content=base64.b64encode(data).decode())
         self.fail("unexpected fetch " + path)
@@ -97,3 +103,12 @@ class RegistryTests(unittest.TestCase):
         self.assertNotIn(b"<script>", r.tool("readme", b"Hi\n\n<script>alert(1)</script>"))
         with self.assertRaises(ValueError):
             r.tool("icon", b"<svg></svg>")
+        self.manifest["screenshots"] = ["preview.png"]
+        with patch.object(r, "api", self.fake):
+            entry = r.collect(self.entry, self.root)
+        normal, = entry["screenshots"]
+        hi = entry["screenshots2x"][normal]
+        for digest, width in [(normal, 800), (hi, 1600)]:
+            png = (self.root / "images" / (digest + ".png")).read_bytes()
+            self.assertEqual(hashlib.sha256(png).hexdigest(), digest)
+            self.assertEqual(int.from_bytes(png[16:20], "big"), width)
