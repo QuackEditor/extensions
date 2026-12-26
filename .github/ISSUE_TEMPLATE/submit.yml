@@ -1,5 +1,5 @@
 name: Publish a Quack extension
-description: Submit a public GitHub repository for maintainer review.
+description: Submit a public GitHub repository to Quack Extensions.
 title: "[Extension] "
 body:
   - type: input

@@ -8,7 +8,7 @@ Authors keep their code in their own Git repositories. This project publishes a 
 
 1. Put [Quack's manifest](https://github.com/QuackEditor/Quack/blob/main/docs/extensions.md) at the root of your public repository as `quack.json`. Check your own extension with `quack-ext check .`. Keep your publisher ID stable.
 2. [Submit the GitHub URL](https://github.com/QuackEditor/extensions/issues/new?template=submit.yml). The automated check posts a link to its result. On success, the summary links to a prefilled pull request entry. You or a maintainer can open it.
-3. A maintainer checks the publisher, repository, version, permissions, license and requested capabilities and approves the pull request. Only merged entries go live.
+3. The registry checks the entry on the pull request. Once the pull request merges into `main`, the next successful build publishes the listing.
 
 For a direct pull request, add `entries/publisher.name.json`, with the filename matching the manifest ID. Use the [entry schema](entry.schema.json).
 
@@ -36,10 +36,10 @@ Use a PNG or JPEG under 4 MiB for each file, up to six screenshots. The generato
 
 ## Review and delisting
 
-* Protect `main` with one approving review, dismissal of stale reviews and the required **Validate registry** check. Keep write access with maintainers. Review changes to the generator and workflows separately from submissions.
+* Require **Validate registry** to pass before merging into `main`. Maintainers decide when to merge. No separate approval is required. Review changes to the generator and workflows separately from submissions.
 * The collector reads repository metadata, Git trees and selected blobs through the GitHub API. It never checks out an extension, installs dependencies from it, or runs its build, tests or code. A read-only job validates submissions. Separate jobs post issue results and deploy Pages.
 * Look for spoofed publisher IDs, repository transfers, unsafe commands and surprising privileges. Keep the existing repository for a given ID. Check the commit recorded in the build. Report suspected compromise privately to maintainers before disclosing details.
-* For an urgent removal, replace the entry with `{"delisted":true}` and merge the reviewed change. The next publication removes the listing and reserves its ID. Run **Quack Extensions directory** in Quack to refresh the website immediately. Otherwise it refreshes every four hours. Online editors pick this up on refresh. Offline copies can be stale. Notify affected users to disable and uninstall the extension. The registry cannot delete local code or revoke a direct Git URL.
+* For an urgent removal, replace the entry with `{"delisted":true}` and merge the change. The next publication removes the listing and reserves its ID. Run **Quack Extensions directory** in Quack to refresh the website immediately. Otherwise it refreshes every four hours. Online editors pick this up on refresh. Offline copies can be stale. Notify affected users to disable and uninstall the extension. The registry cannot delete local code or revoke a direct Git URL.
 
 ## Format 1 and independent registries
 
