@@ -1,6 +1,6 @@
 # Quack Extensions
 
-[Browse extensions](https://quackeditor.com/extensions/) · [Submit a repository](https://github.com/QuackEditor/extensions/issues/new?template=submit.yml) · [Download registry.json](https://quackeditor.github.io/extensions/registry.json)
+[Browse extensions](https://quackeditor.com/extensions/) · [Submit a repository](https://github.com/QuackEditor/extensions/issues/new?template=submit.yml) · [Download registry.json](https://quackeditor.com/extensions/registry.json)
 
 Authors keep their code in their own Git repositories. This project publishes a searchable index. Quack downloads the selected commit straight from its author. **Extensions run third-party code.** Review the source and permissions before installing. Inclusion carries no security guarantee.
 
