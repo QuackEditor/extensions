@@ -47,8 +47,8 @@ def validate(entry):
         raise ValueError("invalid starting commit")
 
 
-def tool(command, data):
-    p = subprocess.run([ROOT / "quack-registry", command], input=data,
+def tool(command, data, *args):
+    p = subprocess.run([ROOT / "quack-registry", command, *args], input=data,
                        capture_output=True, timeout=20)
     if p.returncode:
         # Keep newlines and workflow commands from extension text out of CI logs.
@@ -147,8 +147,10 @@ def collect(entry, out, expected=None):
                   issues=url + "/issues" if info.get("has_issues") else "")
     for path in sorted(files):
         if path.lower() in ("readme.md", "readme") and files[path]["size"] <= 65536:
-            text = tool("readme", blob(path, 65536))
-            result["readme"] = text[:65536].decode("utf-8", "ignore")
+            doc = json.loads(tool("readme-json", blob(path, 65536), f"{url}/blob/{sha}/"))
+            result["readme"] = doc["text"]
+            if doc.get("runs"):
+                result["readmeRuns"] = doc["runs"]
             break
 
     def image(data):
