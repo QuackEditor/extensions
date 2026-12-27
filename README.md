@@ -16,7 +16,11 @@ For a direct pull request, add `entries/publisher.name.json`, with the filename 
 {"repository":"https://github.com/owner/extension"}
 ```
 
-The check selects the highest stable numeric tag such as `v1.10.0` or `1.10.0`. Set `version` to the same number in the tagged manifest. Update by publishing a higher tag. The daily build rediscovers releases without a new submission. For repositories without releases, add an optional `commit` with the full 40-character starting SHA to keep the listing stable until the first tag. Without either, the build resolves the default branch. The generated index always records an exact commit.
+The check selects the highest stable numeric tag such as `v1.10.0` or `1.10.0`. Set `version` to the same number in the tagged manifest. Update by publishing a higher tag.
+
+Every five minutes a scheduled job compares the current index with the highest stable tag and commit of each listed extension. A change triggers validation and publication. Quack checks for a new index every five minutes and publishes the website and editor catalog together. GitHub may delay scheduled jobs. No per-extension workflow or extra token is required. The daily build also refreshes metadata and untagged repositories.
+
+For repositories without releases, add an optional `commit` with the full 40-character starting SHA to keep the listing stable until the first tag. Without either, the build resolves the default branch. The generated index always records an exact commit.
 
 ### Listing information
 

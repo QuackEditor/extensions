@@ -53,6 +53,23 @@ class RegistryTests(unittest.TestCase):
             return dict(content=base64.b64encode(data).decode())
         self.fail("unexpected fetch " + path)
 
+    def test_tag_updates(self):
+        item = dict(id="duck.pond", tag="v1.10.0", commit=PIN)
+        index = dict(extensions=[item])
+        (self.folder / "duck.removed.json").write_text('{"delisted":true}')
+        with patch.object(r, "api", self.fake):
+            self.assertFalse(r.tag_updates(self.folder, index))  # ignore prereleases
+            self.assertTrue(r.tag_updates(self.folder, dict(extensions=[])))
+            item["tag"] = "v1.9.0"
+            self.assertTrue(r.tag_updates(self.folder, index))
+            item.update(tag="v1.10.0", commit="d" * 40)
+            self.assertTrue(r.tag_updates(self.folder, index))
+        with patch.object(r, "api", return_value=[]):
+            self.assertFalse(r.tag_updates(self.folder, index))  # pinned, no stable tag
+        with patch.object(r, "api", side_effect=OSError("offline")):
+            with self.assertRaises(OSError):
+                r.tag_updates(self.folder, index)
+
     def test_build(self):
         with patch.object(r, "api", self.fake):
             r.build(self.folder, self.root)
