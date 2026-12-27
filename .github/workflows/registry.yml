@@ -6,16 +6,39 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '21 3 * * *'
+    - cron: '2-59/5 * * * *'
+    - cron: '21 3 * * *'  # Full refresh for metadata and untagged repositories.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  tags:
+    if: github.event.schedule == '2-59/5 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS --retry 2 --max-time 30 --max-filesize 8388608 \
+            "https://quackeditor.github.io/extensions/registry.json?run=$GITHUB_RUN_ID" \
+            -o "$RUNNER_TEMP/current.json"
+          python3 registry.py --check-tags "$RUNNER_TEMP/current.json" >> "$GITHUB_OUTPUT"
+
   registry:
+    needs: tags
     name: Validate registry
-    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[Extension]')
+    if: >-
+      (needs.tags.result == 'skipped' || needs.tags.outputs.changed == 'true') && !cancelled() &&
+      (github.event_name != 'issues' || startsWith(github.event.issue.title, '[Extension]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -46,9 +69,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
+          TAG_UPDATE: ${{ needs.tags.outputs.changed }}
         run: |
           python3 -m unittest test_registry
-          if [ "$EVENT" = pull_request ]; then
+          if [ "$EVENT" = pull_request ] || [ "$TAG_UPDATE" = true ]; then
             python3 registry.py
           else
             python3 registry.py --publish
@@ -76,7 +100,9 @@ jobs:
 
   publish:
     needs: registry
-    if: github.ref == 'refs/heads/main' && github.event_name != 'issues'
+    if: >-
+      needs.registry.result == 'success' && !cancelled() &&
+      github.ref == 'refs/heads/main' && github.event_name != 'issues'
     runs-on: ubuntu-latest
     permissions:
       pages: write

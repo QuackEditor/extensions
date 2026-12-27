@@ -74,7 +74,7 @@ def api(path):
         return json.loads(data)
 
 
-def release(repo, initial):
+def latest_tag(repo):
     # Numeric order, independent of the order in which GitHub returns tags.
     versions = []
     for page in range(1, 21):
@@ -90,7 +90,28 @@ def release(repo, initial):
     if versions:
         _, tag, sha = max(versions)
         return tag, sha
-    return "", initial or api(repo + "/commits/HEAD")["sha"]
+    return "", ""
+
+
+def release(repo, initial):
+    tag, sha = latest_tag(repo)
+    return tag, sha or initial or api(repo + "/commits/HEAD")["sha"]
+
+
+def tag_updates(folder, index):
+    """Compare the same stable tags used by collect, without fetching package files."""
+    published = {item["id"]: item for item in index["extensions"]}
+    for path in sorted(folder.glob("*.json")):
+        entry = json.loads(path.read_bytes(), object_pairs_hook=unique)
+        validate(entry)
+        if entry.get("delisted"):
+            continue
+        repo = repository(entry["repository"]).removeprefix("https://github.com/")
+        tag, sha = latest_tag(repo)
+        old = published.get(path.stem, {})
+        if tag and (tag, sha) != (old.get("tag"), old.get("commit")):
+            return True
+    return False
 
 
 def collect(entry, out, expected=None):
@@ -237,10 +258,14 @@ if __name__ == "__main__":
     parser.add_argument("--entries", type=Path, default=ROOT / "entries")
     parser.add_argument("--output", type=Path, default=ROOT / "public")
     parser.add_argument("--publish", action="store_true", help="omit broken repositories")
+    parser.add_argument("--check-tags", type=Path, help="compare stable tags with this published index")
     parser.add_argument("--issue", action="store_true")
     args = parser.parse_args()
     try:
-        if args.issue:
+        if args.check_tags:
+            changed = tag_updates(args.entries, json.loads(args.check_tags.read_bytes()))
+            print("changed=" + str(changed).lower())
+        elif args.issue:
             submission(os.environ["ISSUE_BODY"], args.output)
         else:
             build(args.entries, args.output, args.publish)
