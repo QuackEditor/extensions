@@ -30,7 +30,7 @@ if (truncated || (code !== 0 && !problems.length)) await ui.notify("Check the to
 
 ## Test targets and drafts
 
-Quack accepts API 1 and 2. Use `"api": 2` for `targets` and `formatters`. Earlier editors show an incompatible listing before installation. Put these targets under `permissions`.
+Use API 2 or later for `targets` and `formatters`. Earlier editors show an incompatible listing before installation. Put these targets under `permissions`.
 
 ```json
 { "targets": {

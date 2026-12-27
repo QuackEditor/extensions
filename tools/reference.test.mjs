@@ -41,6 +41,8 @@ test('generate the public SDK, including nested fields and examples', t => {
   write('manifest.schema.json', JSON.stringify({
     required: ['name'], properties: {
       name: { type: 'string', maxLength: 40 },
+      colors: { propertyNames: { enum: ['bg', 'lineBG'] }, minProperties: 1 },
+      snippets: { propertyNames: { minLength: 1, maxLength: 80 } },
       commands: { additionalProperties: { properties: { title: { type: 'string' } } } }
     }
   }))
@@ -54,6 +56,9 @@ test('generate the public SDK, including nested fields and examples', t => {
   assert.match(read('types'), /type Answer = "yes" \| "no"/)
   assert.match(read('test'), /### editor.notices/)
   assert.match(read('globals'), /### console.info/)
+  assert.match(read('manifest'), /Allowed names are `bg`, `lineBG`/)
+  assert.match(read('manifest'), /Names have a maximum length of `80`/)
+  assert.doesNotMatch(read('manifest'), /undefined/)
   assert.match(read('manifest'), /`maxLength` `40`[\s\S]+### commands\.\*\.title/)
   generate()
   assert.equal(read('quack'), original)

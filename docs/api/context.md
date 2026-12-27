@@ -6,9 +6,11 @@ Quack passes `ctx` to a command or view action. See [commands](../commands.md) f
 
 ## CommandContext
 
-Belongs to one run of a command. Only this object can take the focus. If
-the user has typed, clicked or switched tabs since starting the command,
-its methods fail with "UserMoved", and Quack shows a notice instead.
+Belongs to one run of a command or view action. Only this object can take
+the focus. Methods that take focus fail with "UserMoved" when the user
+moves on. Read-only scans can finish while the user continues editing.
+File, text and Git scans share one slot per window and a 10 second timeout.
+Results are capped at 1,000 items or 512 KiB of paths and excerpts.
 
 ### ctx.signal
 
@@ -41,6 +43,57 @@ prompt(options: { readonly title: string; readonly value?: string }): Promise<st
 Asks for one line of text.
 
 **Returns** the text, or undefined if the user closed the field
+
+### ctx.findFiles
+
+```ts
+findFiles(query?: string): Promise<Results<string>>
+```
+
+API 3. Match paths as in Quick Open. Needs project read. Omit the query for all paths up to the limit.
+
+### ctx.searchText
+
+```ts
+searchText(query: string, options?: { readonly includeDrafts?: boolean }): Promise<SearchResults>
+```
+
+API 3. Find a single-line literal up to 4,096 bytes, case sensitive. Needs project read.
+Searches disk unless includeDrafts is true, which also needs document read.
+Loaded text drafts replace saved matches. Unloaded drafts are skipped and counted.
+Returns at most 1,000 hits. One scan per window, cancelled with the command.
+
+### ctx.gitChanges
+
+```ts
+gitChanges(): Promise<Results<GitChange>>
+```
+
+API 3. List changed project paths on disk and in the index. Needs Git and project read.
+
+### ctx.listTabs
+
+```ts
+listTabs(): Promise<Results<OpenTab>>
+```
+
+API 3. Named file tabs in order, without loading them. Needs document read.
+
+### ctx.newDraft
+
+```ts
+newDraft(text: string): Promise<void>
+```
+
+API 3. Open one unsaved, editable tab per run with literal text up to 1 MiB. Needs document edit.
+
+### ctx.insertSnippet
+
+```ts
+insertSnippet(template: string): Promise<void>
+```
+
+API 3. Expand a template at one caret or selection. Up to 64 KiB and 1,000 fields. Needs document edit.
 
 ### ctx.open
 

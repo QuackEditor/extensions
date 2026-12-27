@@ -16,7 +16,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## name
 
-`string` · `maxLength` `40`
+`string` · `minLength` `1` · `maxLength` `40`
 
 ## version
 
@@ -40,7 +40,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## categories[]
 
-`string` · `maxLength` `40`
+`string` · `minLength` `1` · `maxLength` `40`
 
 ## icon
 
@@ -52,15 +52,51 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## screenshots[]
 
-`string` · `maxLength` `255`
+`string` · `minLength` `1` · `maxLength` `255`
 
 ## api
 
-`1` or `2`
+`1` or `2` or `3`
 
 ## main
 
-`string` · The file that exports activate. Leave it out if the extension only adds language servers · `pattern` `\.ts$`
+`string` · The file that exports activate. Leave it out if the extension only adds language servers, snippets or themes · `pattern` `\.ts$`
+
+## themes
+
+`object` · API 3. Named palettes with overrides for any built-in theme · Names must match `^[a-z][a-zA-Z0-9-]*$` · Names have a maximum length of `64` · `minProperties` `1` · `maxProperties` `32`
+
+### themes.*
+
+`object` · Required fields are `name`, `base`, `colors` · Only listed fields are allowed
+
+### themes.*.name
+
+`string` · `minLength` `1` · `maxLength` `64`
+
+### themes.*.base
+
+`"Quack"` or `"Monokai"` or `"Nord"` or `"Daylight"`
+
+### themes.*.colors
+
+`object` · Allowed names are `bg`, `pane`, `top`, `border`, `hover`, `active`, `lineBG`, `selection`, `fg`, `dim`, `muted`, `blue`, `teal`, `purple`, `green`, `gold`, `red`, `function`, `match`, `thumb`, `searchHit`, `gitNew`, `gitChanged`, `incoming` · `minProperties` `1`
+
+### themes.*.colors.*
+
+`string` · `pattern` `^#[a-fA-F0-9]{6}$`
+
+## snippets
+
+`object` · API 3. Snippets by lowercase file extension or * for all files · Names must match `^([*]|[a-z0-9_+-]+)$` · Names have a maximum length of `32` · `minProperties` `1`
+
+### snippets.*
+
+`object` · Names have a maximum length of `80` · `minProperties` `1`
+
+### snippets.*.*
+
+`string` · `minLength` `1`
 
 ## commands
 
@@ -72,7 +108,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### commands.*.title
 
-`string` · Shown in the command palette after the name of the extension · `maxLength` `80`
+`string` · Shown in the command palette after the name of the extension · `minLength` `1` · `maxLength` `80`
 
 ### commands.*.shortcut
 
@@ -88,7 +124,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### views.*.title
 
-`string` · Shown above the list in the sidebar, and in the command palette · `maxLength` `40`
+`string` · Shown above the list in the sidebar, and in the command palette · `minLength` `1` · `maxLength` `40`
 
 ### views.*.shortcut
 
@@ -108,7 +144,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### languageServers.*.title
 
-`string` · Shown when the user clicks the language in the status bar · `maxLength` `40`
+`string` · Shown when the user clicks the language in the status bar · `minLength` `1` · `maxLength` `40`
 
 ### languageServers.*.command
 
@@ -120,7 +156,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### languageServers.*.languages
 
-`object` · Language IDs of LSP with their files, such as { "zig": [".zig"] } · Names must match `^[a-z][a-zA-Z0-9+#._-]*$` · `maxProperties` `20`
+`object` · Language IDs of LSP with their files, such as { "zig": [".zig"] } · Names must match `^[a-z][a-zA-Z0-9+#._-]*$` · Names have a maximum length of `40` · `minProperties` `1` · `maxProperties` `20`
 
 ### languageServers.*.languages.*
 
@@ -128,7 +164,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### languageServers.*.languages.*[]
 
-`string` · `pattern` `^(\.[^A-Z./\\\s]+|[^./\\\s][^/\\\s]*)$` · `maxLength` `60`
+`string` · `pattern` `^(\.[^A-Z./\\\s]+|[^./\\\s][^/\\\s]*)$` · `minLength` `1` · `maxLength` `60`
 
 ### languageServers.*.projectFiles
 
@@ -136,7 +172,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### languageServers.*.projectFiles[]
 
-`string` · `pattern` `^[^/\\*]+$` · `maxLength` `60`
+`string` · `pattern` `^[^/\\*]+$` · `minLength` `1` · `maxLength` `60`
 
 ### languageServers.*.initializationOptions
 
@@ -156,7 +192,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### permissions.project
 
-`"read"` · Files of the project
+`"read"` · Read files of the project. API 3 adds file and text searches
 
 ### permissions.hosts
 
@@ -168,7 +204,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### permissions.git
 
-`"read"` or `"checkout"` · read gives the names of branches and remotes. checkout can also fetch and switch branches and show the push review
+`"read"` or `"checkout"` · read gives the names of branches and remotes. With project read, API 3 can also list changed paths. checkout can fetch and switch branches and show the push review
 
 ### permissions.commands
 
@@ -260,7 +296,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### permissions.customPrograms.*
 
-`string` · `maxLength` `40`
+`string` · `minLength` `1` · `maxLength` `40`
 
 ### permissions.accounts
 
@@ -272,7 +308,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### permissions.accounts.*.title
 
-`string` · `maxLength` `40`
+`string` · `minLength` `1` · `maxLength` `40`
 
 ### permissions.accounts.*.server
 
@@ -336,8 +372,27 @@ The schema also checks combinations of fields. See [API versions and entry point
     ]
   },
   "else": {
-    "required": [
-      "languageServers"
+    "properties": {
+      "permissions": {
+        "maxProperties": 0
+      }
+    },
+    "anyOf": [
+      {
+        "required": [
+          "languageServers"
+        ]
+      },
+      {
+        "required": [
+          "snippets"
+        ]
+      },
+      {
+        "required": [
+          "themes"
+        ]
+      }
     ],
     "not": {
       "anyOf": [
@@ -381,6 +436,34 @@ The schema also checks combinations of fields. See [API versions and entry point
               ]
             }
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "api": {
+            "enum": [
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "themes"
+              ]
+            },
+            {
+              "required": [
+                "snippets"
+              ]
+            }
+          ]
         }
       }
     }

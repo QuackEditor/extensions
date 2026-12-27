@@ -92,8 +92,11 @@ function describe(s) {
   if (s.description) parts.push(s.description.replace(/\.$/, ''))
   if (s.required) parts.push('Required fields are ' + s.required.map(code).join(', '))
   if (s.additionalProperties === false) parts.push('Only listed fields are allowed')
-  if (s.propertyNames) parts.push('Names must match ' + code(s.propertyNames.pattern))
-  for (const key of ['pattern', 'minItems', 'maxItems', 'maxLength', 'maxProperties', 'uniqueItems']) {
+  const names = s.propertyNames
+  if (names?.pattern) parts.push('Names must match ' + code(names.pattern))
+  if (names?.enum) parts.push('Allowed names are ' + names.enum.map(code).join(', '))
+  if (names?.maxLength) parts.push('Names have a maximum length of ' + code(names.maxLength))
+  for (const key of ['pattern', 'minItems', 'maxItems', 'minLength', 'maxLength', 'minProperties', 'maxProperties', 'uniqueItems']) {
     if (key in s) parts.push(code(key) + ' ' + code(s[key]))
   }
   return parts.join(' · ')

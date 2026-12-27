@@ -4,7 +4,7 @@ Import these namespaces from `"quack"`. See also [command context](context.md) a
 
 > Generated from the latest stable Quack SDK. [All guides](../README.md)
 
-The API of Quack extensions, versions 1 and 2.
+The API of Quack extensions, versions 1, 2 and 3.
 
 Quack never waits for an extension. An extension starts when the user runs
 one of its commands or opens one of its views, every call returns a promise, and events arrive after
@@ -216,6 +216,14 @@ const items = await res.json<{ name: string }[]>()
 ## storage
 
 Values that stay after a restart. All windows share them. At most 1 MiB. Not for secrets.
+
+### storage.project
+
+```ts
+const project: ProjectStorage
+```
+
+API 3. Separate JSON storage for this project, up to 1 MiB.
 
 ### storage.get
 
