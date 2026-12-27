@@ -6,6 +6,21 @@ Start with read access to show the current branch and repository. Only request c
 
 With API 3, give the command both `"git": "read"` and `"project": "read"`. Run `const changes = await ctx.gitChanges()` to get project-relative paths from a fresh Git status. A path can have both `staged` and `unstaged` changes. New untracked files have `untracked` and `unstaged` set. Ignored files and paths outside a nested project stay out. Use [open tabs](project-commands.md) to check for unsaved edits separately. Check `changes.truncated` before treating the list as complete.
 
+## Read a patch
+
+With API 4 and the same two permissions, `await ctx.gitDiff()` compares the worktree to the index. Pass `{ staged: true }` to compare the index to HEAD. A project-relative `path` limits either request to a literal file. Only tracked files appear in a patch. Use `ctx.gitChanges()` to find untracked files.
+
+```ts
+const diff = await ctx.gitDiff({ path: "src/index.ts", includeDrafts: true })
+if (diff.truncated || diff.skippedDrafts) {
+  await ui.notify("Partial diff", "warning")
+} else {
+  await ctx.newDraft(diff.patch)
+}
+```
+
+This example also needs document edit to create a draft. With document read, `includeDrafts` replaces each dirty file's saved changes with a comparison of the loaded draft against the index. It applies only to unstaged changes. Check `skippedDrafts` for unavailable, binary, untracked or oversized drafts. Pick a single file when more than 64 drafts are dirty. A patch stops at 512 KiB.
+
 ## Inspect the repository
 
 Set `"git": "read"` in `permissions`. Import `git` and `ui` from `"quack"` and use this inside a command.

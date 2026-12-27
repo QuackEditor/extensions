@@ -47,3 +47,7 @@ Quack keeps the old rows visible while a request runs. Pass the supplied signal 
 ## Write a page
 
 [ctx.showPage](api/context.md#ctxshowpage) shows up to 256 KiB of read-only Markdown over the editor and replaces an earlier page. Use headings, lists, links and code. HTML is omitted and images show their alternative text. When you need the user to edit something, open a project file with [ctx.open](api/context.md#ctxopen).
+
+## Offer actions on a page
+
+With API 4, pass up to 20 `actions` to `ctx.showPage`. Give each a short label and either a command ID from this extension or a project-relative file path. A file may also have a zero-based `position`. Quack renders buttons in the header or groups them under **Actions…**. Press **Tab** to use the keyboard. The page can outlive the command that opened it. See [a report with actions](on-demand.md#show-the-results).

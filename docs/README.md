@@ -14,7 +14,8 @@ Quack comes with a little word counter you can build on. Run `quack-ext new duck
 
 - [Commands](commands.md) Register an action, bind a shortcut and ask a question.
 - [Project commands](project-commands.md) Search files, inspect tabs and collect results in an editable draft.
-- [Themes and snippets](packs.md) Publish a pack with only a manifest.
+- [On-demand tools](on-demand.md) Add context menus, multi-select prompts, reports and edit previews with API 4.
+- [Themes, snippets and file associations](packs.md) Publish a pack with only a manifest.
 - [Documents](documents.md) Read drafts, work with selections and make undoable edits.
 - [Views and pages](views-and-pages.md) Build a sidebar and open a Markdown page.
 - [Storage](storage.md) Remember a preference across windows and restarts.

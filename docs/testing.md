@@ -67,6 +67,10 @@ test("opens the second heading", async () => {
 })
 ```
 
+## Exercise an API 4 command
+
+Pass a target to `run("review", { kind: "file", path: "src/a.ts" })` to simulate invoking a menu command. Use `editor.answer(["First", "Third"])` for a multi-select prompt, `[]` for an empty selection and `undefined` for Escape. Supply report data with `editor.setSymbols`, `editor.setDiagnostics` and `editor.setGitDiff`. The fake records clipboard writes in `editor.copied`, action lists in `editor.pages` and proposed edits in `editor.previews`. Recording a preview leaves the document unchanged.
+
 ## Cover the boundaries
 
 - Use `editor.answer` to pick an item by label, submit text or cancel with `undefined`.

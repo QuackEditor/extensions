@@ -1,4 +1,4 @@
-# Themes and snippets
+# Themes, snippets and file associations
 
 An API 3 pack can contain just `quack.json`. Omit either `themes` or `snippets` to publish one kind. The two pickers read the manifest without starting extension code or asking for project access.
 
@@ -50,3 +50,19 @@ Open a SQL file and choose **Insert Snippet**. Select **Select · example.lagoon
 Use `*` for all files or a lowercase extension without the dot. A file-specific entry overrides the same name under `*` in the same pack. Quack appends the extension ID to distinguish packages. A user's `snippets.json` entry with the same name or picker label takes precedence.
 
 Use `ctx.insertSnippet("SELECT ${1:*} FROM ${2:table}$0")` in a [command](project-commands.md) to generate a template dynamically. This needs document edit access. Both paths use one caret or selection, adapt tabs and newlines to the file, and accept up to 1,000 fields and 64 KiB after indentation.
+
+## Associate file extensions
+
+An API 4 pack can map unfamiliar suffixes to [built-in syntax names](api/manifest.md#fileassociations). This complete `quack.json` needs no entry point or permissions.
+
+```json
+{
+  "id": "example.templates",
+  "name": "Templates",
+  "version": "1.0.0",
+  "api": 4,
+  "fileAssociations": { ".templ": "html", ".note": "markdown" }
+}
+```
+
+Use up to 100 lowercase suffixes including the dot. Matching ignores case and uses the last suffix. The first loaded pack wins a conflict and Quack reports the duplicate. Reloading or removing a pack updates open documents. Associations select an existing syntax and leave language servers alone.
