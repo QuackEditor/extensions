@@ -8,11 +8,12 @@ Count Words needs only `"documents": "read"`. It counts unsaved edits. Reading f
 
 | Permission | Allows |
 |---|---|
-| `"documents": "read"` | List named tabs, read open documents, including unsaved changes, and hear about edits and saves |
-| `"documents": "edit"` | Also edit the current tab, insert snippets and create editable drafts |
-| `"project": "read"` | Read, find and search project files. Searching drafts also needs document read access |
+| `"clipboard": "write"` | Copy up to 1 MiB from a command while Quack has focus (API 4) |
+| `"documents": "read"` | List named tabs, read open documents, selections and symbols, and hear about edits and saves |
+| `"documents": "edit"` | Also edit the current tab, replace selections, preview edits, insert snippets and create editable drafts |
+| `"project": "read"` | Read, find and search project files. Searching drafts and reading current diagnostics also need document read access |
 | `"hosts": ["api.example.com"]` | Send https requests to these hosts |
-| `"git": "read"` | Read the names of branches and remotes. Listing changed paths also needs project read access |
+| `"git": "read"` | Read the names of branches and remotes. Listing changed paths and reading diffs also need project read access |
 | `"git": "checkout"` | Also fetch a ref into a local branch, switch to it and show the push review |
 | `"commands": ["save", "undo"]` | Run these commands of Quack with `ctx.run` |
 | `"programs": { "check": ["make", "check"] }` | Run this program, with exactly these arguments, with `ctx.exec` |
@@ -37,6 +38,8 @@ A command that compares a draft to its saved file needs both sources. These fiel
 Keep the command IDs that you register at the top level, separate from the editor commands that you allow under `permissions.commands`. See the [complete field list](api/manifest.md#permissions).
 
 ## Approval and failure
+
+Moving to [API 4](on-demand.md) asks for approval again if your permissions now cover Git patches or the Problems panel. Draft patches need document read, Git read and project read. There is no clipboard read permission.
 
 Use **Settings → Extensions → Permissions** to review access for the current project. Extensions are unavailable in SSH projects. If you see `PermissionDenied`, read the message to identify the missing permission, update the manifest and reload. Check [error codes](api/types.md#errorcode) in code because the wording may change.
 
