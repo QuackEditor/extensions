@@ -1,0 +1,226 @@
+# Command context
+
+Quack passes `ctx` to a command or view action. See [commands](../commands.md) for a complete example.
+
+> Generated from the latest stable Quack SDK. [All guides](../README.md)
+
+## CommandContext
+
+Belongs to one run of a command. Only this object can take the focus. If
+the user has typed, clicked or switched tabs since starting the command,
+its methods fail with "UserMoved", and Quack shows a notice instead.
+
+### ctx.signal
+
+```ts
+readonly signal: AbortSignal
+```
+
+Aborted when the user cancels the command, and once it has finished.
+
+### ctx.pick
+
+```ts
+pick<T>(items: Iterable<PickItem<T>>, options?: { readonly title?: string }): Promise<T | undefined>
+```
+
+Shows a list that the user can filter. At most 1,000 items.
+
+**Returns** the value of the chosen item, or undefined if the user closed the list
+
+```ts
+const n = await ctx.pick([{ label: "One", value: 1 }, { label: "Two", value: 2 }])
+```
+
+### ctx.prompt
+
+```ts
+prompt(options: { readonly title: string; readonly value?: string }): Promise<string | undefined>
+```
+
+Asks for one line of text.
+
+**Returns** the text, or undefined if the user closed the field
+
+### ctx.open
+
+```ts
+open(path: string, position?: Position): Promise<void>
+```
+
+Opens a file of the project in a tab.
+
+**Parameter** `path` relative to the project, with forward slashes
+
+### ctx.showPage
+
+```ts
+showPage(page: { readonly title: string; readonly markdown: string }): Promise<void>
+```
+
+Shows a read-only page in place of the editor, until the user closes it
+or opens a file. It replaces an earlier page. At most 256 KiB of
+Markdown. Images show their alternative text, and HTML is left out.
+
+```ts
+await ctx.showPage({ title: "Issue 12", markdown: `# ${issue.title}\n\n${issue.body}` })
+```
+
+### ctx.showView
+
+```ts
+showView(id: string): Promise<void>
+```
+
+Opens a view of this extension in the sidebar.
+
+### ctx.openExternal
+
+```ts
+openExternal(url: string): Promise<void>
+```
+
+Opens an https link in the browser.
+
+### ctx.signIn
+
+```ts
+signIn(account: string, options?: { readonly server?: string }): Promise<Login | undefined>
+```
+
+Lets the user choose a login for this project. Quack asks for it, checks
+whose it is and keeps the token, which the extension never sees.
+
+**Parameter** `account` from `"accounts"` in permissions
+
+**Parameter** `options.server` suggested when quack.json names no server. The user can change it.
+
+**Returns** the login, or undefined if the user gave up
+
+**Throws** QuackError "SignedOut" if the login doesn't work
+
+### ctx.send
+
+```ts
+send(url: string, options: SendOptions): Promise<Response | undefined>
+```
+
+Changes something on a server with the user's account. Quack shows the
+account, the address, the body and your summary, and sends it only if the
+user agrees. Needs `"write": true` in the account. Redirects are not followed.
+
+**Returns** undefined if the user declined
+
+**Throws** QuackError "SignedOut"
+
+```ts
+const res = await ctx.send("https://api.example.com/items", {
+  account: "example", summary: "Add an item", body: JSON.stringify({ title }),
+  headers: { "Content-Type": "application/json" },
+})
+if (res && !res.ok) throw new Error(`The server answered ${res.status}`)
+```
+
+### ctx.checkout
+
+```ts
+checkout(options: { readonly remote: string; readonly ref: string; readonly branch: string }): Promise<void>
+```
+
+Fetches `ref` into the local branch `branch` and switches to it. Quack
+asks what to do with drafts. An existing branch only moves forward.
+Needs `"git": "checkout"`. Resolves once the fetch is done.
+
+**Throws** QuackError "Failed" if the branch has other commits or is the current one, or "Busy"
+
+```ts
+await ctx.checkout({ remote: "origin", ref: "refs/pull/42/head", branch: "pr/42" })
+```
+
+### ctx.select
+
+```ts
+select(selection: Range | readonly Range[]): Promise<void>
+```
+
+Selects text in the current document, scrolls to it and moves the focus
+there. Of several selections, the first is the main one. An empty range
+is a caret. Needs `"documents": "read"`. At most 1,000 selections in a
+document of up to 1 MiB, without overlaps.
+
+**Throws** QuackError "NotFound" without a document, or "InvalidArgument"
+
+```ts
+const doc = await documents.active()
+if (doc) await ctx.select({ start: { line: doc.selection.start.line, character: 0 }, end: doc.selection.end })
+```
+
+### ctx.run
+
+```ts
+run(command: QuackCommand): Promise<void>
+```
+
+Runs one of Quack's own commands, as the command palette would. List it
+in `"commands"` in permissions. Resolves once it has started: a save can
+still be running, and after a command that opens a field, such as
+"find", the other methods of `ctx` fail with "UserMoved".
+
+**Throws** QuackError "PermissionDenied", or "Failed" if it isn't available here
+
+```ts
+await ctx.run("save")
+```
+
+### ctx.prepareRun
+
+```ts
+prepareRun(reset?: boolean): Promise<"clean" | "saved" | "disk" | "reset">
+```
+
+API 2. With permissions.targets, offer to save named drafts before running.
+Wait for outstanding writes. Throws Cancelled on dismissal or Failed on
+save failure. Pass true to clear the saved choice for this project.
+
+### ctx.format
+
+```ts
+format(action: "document" | "selection" | "toggleOnSave"): Promise<void>
+```
+
+API 2. Apply a declared formatter or toggle format on save for this file type.
+
+### ctx.exec
+
+```ts
+exec(program: string, target?: ProgramTarget): Promise<ExecResult>
+```
+
+Runs a program in the project's folder and waits until it ends. Declare
+it under `"programs"` in permissions, where the user approves the exact
+command, or under `"customPrograms"`, for which the user types one. You
+can also declare a command under targets (API 2). For those commands
+supply a project path and, when declared, literal names. Quack inserts
+the path and builds an anchored filter. No shell, raw arguments or input.
+
+It waits for saves in progress first. The user can go on typing or switch
+tabs, and it doesn't fail with "UserMoved". Running
+the same program again stops the earlier one, whose call fails with
+"Cancelled". It also stops with `ctx.signal`, when the command ends, and
+after 10 minutes. At most 4 run at once.
+
+**Throws** QuackError "PermissionDenied", "NotFound" if it isn't installed, "Cancelled", "Busy", or "Failed" if a save failed or it took too long. A program that reports errors doesn't throw, so check `code`.
+
+```ts
+// "programs": { "check": ["npx", "--no-install", "tsc", "--noEmit", "--pretty", "false"] }
+const { code, output } = await ctx.exec("check")
+```
+
+### ctx.reviewPush
+
+```ts
+reviewPush(): Promise<void>
+```
+
+Shows Quack's review of what a push would send. Only the user can push.
+Needs `"git": "checkout"`. Resolves at once, so end the command after it.
