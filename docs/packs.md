@@ -32,7 +32,9 @@ Run `quack-ext check . --json` in the folder. Choose **Extensions: Load Folder**
 
 Use **Settings > Appearance > Installed themes** to try a palette. Installing a pack only adds choices. A user who selects your theme follows its installed colors across updates. Keep the key stable when renaming a theme. Removing that key or uninstalling its pack restores Quack. A failed read keeps the last working palette. Other windows refresh when they next scan extensions.
 
-Declare up to 512 entries. Quack 0.39.1 and earlier accept up to 32 themes and 64 KiB for the entire manifest. Each needs a display name, a built-in base (`Quack`, `Monokai`, `Nord` or `Daylight`) and at least one `#RRGGBB` override. Unspecified colors come from the base. Keys are case sensitive. You can reuse a color or use pure black.
+Quack 0.41.0 and later accept up to 512 themes. Earlier releases with theme support accept up to 32 themes and 64 KiB for the entire manifest.
+
+Each theme needs a display name, a built-in base (`Quack`, `Monokai`, `Nord` or `Daylight`) and at least one `#RRGGBB` override. Unspecified colors come from the base. Keys are case sensitive. You can reuse a color or use pure black.
 
 | Area | Color keys |
 |---|---|
