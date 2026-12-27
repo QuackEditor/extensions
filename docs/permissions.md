@@ -8,11 +8,11 @@ Count Words needs only `"documents": "read"`. It counts unsaved edits. Reading f
 
 | Permission | Allows |
 |---|---|
-| `"documents": "read"` | Read open documents, including unsaved changes, and hear about edits and saves |
-| `"documents": "edit"` | Also change the document in the current tab, as one undo step |
-| `"project": "read"` | Read files of the project |
+| `"documents": "read"` | List named tabs, read open documents, including unsaved changes, and hear about edits and saves |
+| `"documents": "edit"` | Also edit the current tab, insert snippets and create editable drafts |
+| `"project": "read"` | Read, find and search project files. Searching drafts also needs document read access |
 | `"hosts": ["api.example.com"]` | Send https requests to these hosts |
-| `"git": "read"` | Read the names of branches and remotes |
+| `"git": "read"` | Read the names of branches and remotes. Listing changed paths also needs project read access |
 | `"git": "checkout"` | Also fetch a ref into a local branch, switch to it and show the push review |
 | `"commands": ["save", "undo"]` | Run these commands of Quack with `ctx.run` |
 | `"programs": { "check": ["make", "check"] }` | Run this program, with exactly these arguments, with `ctx.exec` |

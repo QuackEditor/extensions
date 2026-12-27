@@ -25,13 +25,13 @@ Pick your own lowercase `publisher.name` before you publish. Keep it stable. Qua
 
 - `name` appears in the UI. Use a short, recognizable name.
 - `version` is your extension release, for example `1.2.0`. Match it to the [release tag](publishing.md).
-- `api` is the Quack API level. Both 1 and 2 work. Use 2 for test targets and formatters. An older editor can show a listing as incompatible before installation.
+- `api` is the Quack API level. Levels 1, 2 and 3 work. Use at least 2 for test targets and formatters. Use 3 for [project commands](project-commands.md), project storage and [theme and snippet packs](packs.md). An older editor can show a listing as incompatible before installation.
 
 ## Entry points
 
 With `main`, point to a TypeScript file that exports a synchronous `activate` function. Declare at least one command or view. Match every ID exactly in the code. A language server can live alongside them.
 
-For a [language server alone](language-servers.md), omit `main`, `commands` and `views`. Quack can run it straight from the manifest.
+For a [language server](language-servers.md), [theme or snippet pack](packs.md) without a script, omit `main`, `commands`, `views` and `permissions`. Quack reads the declarations from the manifest.
 
 ## Files and imports
 

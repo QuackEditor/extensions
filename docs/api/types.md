@@ -97,6 +97,60 @@ interface PickItem<T> {
 }
 ```
 
+## Results
+
+```ts
+interface Results<T> {
+  readonly items: readonly T[]
+  readonly truncated: boolean
+}
+```
+
+A bounded reply. Narrow the query when truncated is true.
+
+## SearchHit
+
+```ts
+interface SearchHit {
+  readonly path: string
+  /** Zero-based line, ready for ctx.open(path, { line, character: 0 }). */
+  readonly line: number
+  readonly excerpt: string
+}
+```
+
+## SearchResults
+
+```ts
+interface SearchResults extends Results<SearchHit> {
+  /** Number of unloaded named drafts skipped instead of using stale disk matches. */
+  readonly skippedDrafts: number
+}
+```
+
+## OpenTab
+
+```ts
+interface OpenTab {
+  readonly path: string
+  readonly active: boolean
+  readonly dirty: boolean
+  readonly pinned: boolean
+  readonly loaded: boolean
+}
+```
+
+## GitChange
+
+```ts
+interface GitChange {
+  readonly path: string
+  readonly staged: boolean
+  readonly unstaged: boolean
+  readonly untracked: boolean
+}
+```
+
 ## ProgramTarget
 
 ```ts
@@ -346,3 +400,13 @@ type Json = null | boolean | number | string | readonly Json[] | { readonly [key
 ```
 
 What JSON can hold.
+
+## ProjectStorage
+
+```ts
+interface ProjectStorage {
+  get<T extends Json = Json>(key: string): Promise<T | null>
+  set(key: string, value: Json): Promise<void>
+  remove(key: string): Promise<void>
+}
+```

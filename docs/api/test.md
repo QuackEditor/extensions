@@ -184,13 +184,27 @@ emit(name: "change" | "save" | "activate", event: { readonly path: string }): Pr
 
 Sends an event to the listeners.
 
+### editor.setGitChanges
+
+```ts
+setGitChanges(changes: readonly GitChange[]): void
+```
+
+Sets what `git.status` returns.
+
+### editor.drafts
+
+```ts
+readonly drafts: readonly string[]
+```
+
+Literal text passed to ctx.newDraft.
+
 ### editor.setGit
 
 ```ts
 setGit(status: GitStatus): void
 ```
-
-Sets what `git.status` returns.
 
 ### editor.signIn
 

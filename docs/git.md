@@ -2,6 +2,10 @@
 
 Start with read access to show the current branch and repository. Only request checkout access when the user needs to switch branches or review a push.
 
+## List changed files
+
+With API 3, give the command both `"git": "read"` and `"project": "read"`. Run `const changes = await ctx.gitChanges()` to get project-relative paths from a fresh Git status. A path can have both `staged` and `unstaged` changes. New untracked files have `untracked` and `unstaged` set. Ignored files and paths outside a nested project stay out. Use [open tabs](project-commands.md) to check for unsaved edits separately. Check `changes.truncated` before treating the list as complete.
+
 ## Inspect the repository
 
 Set `"git": "read"` in `permissions`. Import `git` and `ui` from `"quack"` and use this inside a command.
