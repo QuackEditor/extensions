@@ -3,6 +3,10 @@ on:
   issues:
     types: [opened, edited]
   pull_request:
+    # The reference job dispatches this workflow on its generated commit.
+    # A second bot PR run would wait for manual approval on the merge commit.
+    paths-ignore:
+      - docs/api/**
   push:
     branches: [main]
   schedule:
@@ -58,6 +62,28 @@ jobs:
       - name: Build Quack's data-only validator
         working-directory: quack-source
         run: go build -o ../quack-registry ./cmd/quack-registry
+      - name: Check guide navigation, links and rendering
+        if: github.event_name != 'issues'
+        run: |
+          # Allow the first guides to land before Quack ships its docs command.
+          if [ -f quack-source/cmd/quack-registry/docs.go ]; then
+            ./quack-registry docs docs
+          fi
+      - name: Test the Markdown generator
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/docs/stable-api'
+        run: |
+          npm ci --prefix tools --ignore-scripts --no-audit --no-fund
+          node --test tools/reference.test.mjs
+      - name: Verify the generated commit against the published SDK
+        if: github.ref == 'refs/heads/docs/stable-api' || github.head_ref == 'docs/stable-api'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth=1 origin refs/heads/main
+          git diff --exit-code FETCH_HEAD HEAD -- . ':(exclude)docs/api'
+          bash tools/stable-sdk.sh "$RUNNER_TEMP/sdk"
+          node tools/reference.mjs "$RUNNER_TEMP/sdk" "$RUNNER_TEMP/expected"
+          diff -ru "$RUNNER_TEMP/expected" docs/api
       - name: Check submission
         if: github.event_name == 'issues'
         env:
@@ -72,7 +98,7 @@ jobs:
           TAG_UPDATE: ${{ needs.tags.outputs.changed }}
         run: |
           python3 -m unittest test_registry
-          if [ "$EVENT" = pull_request ] || [ "$TAG_UPDATE" = true ]; then
+          if [ "$EVENT" = pull_request ] || [ "$TAG_UPDATE" = true ] || [ "$GITHUB_REF" != refs/heads/main ]; then
             python3 registry.py
           else
             python3 registry.py --publish

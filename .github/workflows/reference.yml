@@ -1,0 +1,36 @@
+name: Update extension API reference
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency: extension-reference
+
+jobs:
+  reference:
+    if: github.repository == 'QuackEditor/extensions' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - name: Generate the stable reference
+        id: generate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(bash tools/stable-sdk.sh "$RUNNER_TEMP/sdk")
+          npm ci --prefix tools --ignore-scripts --no-audit --no-fund
+          node tools/reference.mjs "$RUNNER_TEMP/sdk"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Update the generated files through one pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.generate.outputs.tag }}
+        run: bash tools/update-reference.sh

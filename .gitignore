@@ -2,3 +2,5 @@
 /quack-registry
 /quack-source/
 __pycache__/
+
+/tools/node_modules/

@@ -1,0 +1,389 @@
+# Manifest fields
+
+Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in a path stands for a name you choose. Brackets mean an array item.
+
+> Generated from the latest stable Quack SDK. [All guides](../README.md)
+
+`object` · Required fields are `id`, `name`, `version`, `api` · Only listed fields are allowed
+
+## $schema
+
+`string`
+
+## id
+
+`string` · publisher.name, in lowercase. Settings and storage belong to it, so don't change it · `pattern` `^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$` · `maxLength` `64`
+
+## name
+
+`string` · `maxLength` `40`
+
+## version
+
+`string` · `pattern` `^[0-9]+\.[0-9]+\.[0-9]+$`
+
+## description
+
+`string`
+
+## author
+
+`string` · `maxLength` `120`
+
+## license
+
+`string` · `maxLength` `120`
+
+## categories
+
+`array` · `maxItems` `10`
+
+## categories[]
+
+`string` · `maxLength` `40`
+
+## icon
+
+`string` · Path to a PNG or JPEG in the repository · `maxLength` `255`
+
+## screenshots
+
+`array` · `maxItems` `6`
+
+## screenshots[]
+
+`string` · `maxLength` `255`
+
+## api
+
+`1` or `2`
+
+## main
+
+`string` · The file that exports activate. Leave it out if the extension only adds language servers · `pattern` `\.ts$`
+
+## commands
+
+`object` · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `100`
+
+### commands.*
+
+`object` · Required fields are `title` · Only listed fields are allowed
+
+### commands.*.title
+
+`string` · Shown in the command palette after the name of the extension · `maxLength` `80`
+
+### commands.*.shortcut
+
+`string` · A suggestion such as Ctrl+Alt+K or Ctrl+Alt+K S. It works only while nothing else has it, and the user can change it in Settings · `pattern` `^(((Ctrl\+(Alt\+)?|Alt\+)(Shift\+)?[A-Z0-9]|(Ctrl\+)?(Alt\+)?(Shift\+)?F([1-9]|1[0-2]))( (Ctrl\+)?(Alt\+)?(Shift\+)?[A-Z0-9])?)?$`
+
+## views
+
+`object` · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `20`
+
+### views.*
+
+`object` · Required fields are `title` · Only listed fields are allowed
+
+### views.*.title
+
+`string` · Shown above the list in the sidebar, and in the command palette · `maxLength` `40`
+
+### views.*.shortcut
+
+`string` · A suggestion such as Ctrl+Alt+K or Ctrl+Alt+K S. It works only while nothing else has it, and the user can change it in Settings · `pattern` `^(((Ctrl\+(Alt\+)?|Alt\+)(Shift\+)?[A-Z0-9]|(Ctrl\+)?(Alt\+)?(Shift\+)?F([1-9]|1[0-2]))( (Ctrl\+)?(Alt\+)?(Shift\+)?[A-Z0-9])?)?$`
+
+### views.*.refreshOnFocus
+
+`boolean` · Ask for the items again when the window gets the focus, at most once a minute
+
+## languageServers
+
+`object` · Language servers for files that Quack has none for. They need no code. The user installs the server · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
+
+### languageServers.*
+
+`object` · Required fields are `title`, `command`, `languages` · Only listed fields are allowed
+
+### languageServers.*.title
+
+`string` · Shown when the user clicks the language in the status bar · `maxLength` `40`
+
+### languageServers.*.command
+
+`array` · The program and its arguments. It must speak LSP over its input and output, which often needs --stdio. Use a name on PATH, or ./name for a file in the project. There is no shell. At most 300 bytes, all of which the user sees · `minItems` `1`
+
+### languageServers.*.command[]
+
+`string`
+
+### languageServers.*.languages
+
+`object` · Language IDs of LSP with their files, such as { "zig": [".zig"] } · Names must match `^[a-z][a-zA-Z0-9+#._-]*$` · `maxProperties` `20`
+
+### languageServers.*.languages.*
+
+`array` · Lowercase extensions such as .zig, or whole file names such as Justfile · `minItems` `1` · `maxItems` `50`
+
+### languageServers.*.languages.*[]
+
+`string` · `pattern` `^(\.[^A-Z./\\\s]+|[^./\\\s][^/\\\s]*)$` · `maxLength` `60`
+
+### languageServers.*.projectFiles
+
+`array` · Names of other files, such as build.zig.zon, whose changes on disk the server hears about · `maxItems` `50`
+
+### languageServers.*.projectFiles[]
+
+`string` · `pattern` `^[^/\\*]+$` · `maxLength` `60`
+
+### languageServers.*.initializationOptions
+
+`object` · Sent to the server when it starts
+
+### languageServers.*.settings
+
+`object` · Answers to workspace/configuration, by section. Also sent once after the start
+
+## permissions
+
+`object` · Only listed fields are allowed
+
+### permissions.documents
+
+`"read"` or `"edit"` · Open documents. edit includes read
+
+### permissions.project
+
+`"read"` · Files of the project
+
+### permissions.hosts
+
+`array` · Exact host names for https requests
+
+### permissions.hosts[]
+
+`string` · `pattern` `^[a-z0-9.-]+$`
+
+### permissions.git
+
+`"read"` or `"checkout"` · read gives the names of branches and remotes. checkout can also fetch and switch branches and show the push review
+
+### permissions.commands
+
+`array` · Commands of Quack for ctx.run. The user sees their names · `uniqueItems` `true`
+
+### permissions.commands[]
+
+`"addCursorAbove"`, `"addCursorBelow"`, `"deleteLine"`, `"duplicateLineDown"`, `"duplicateLineUp"`, `"expandSelection"`, `"find"`, `"findInProject"`, `"findNext"`, `"findPrevious"`, `"goBack"`, `"goForward"`, `"goToLastEdit"`, `"goToLine"`, `"goToMatchingBracket"`, `"goToSymbol"`, `"indentWithSpaces"`, `"indentWithTabs"`, `"insertLineAbove"`, `"insertLineBelow"`, `"joinLines"`, `"lastTab"`, `"lowercase"`, `"moveLineDown"`, `"moveLineUp"`, `"newTab"`, `"nextChangedFile"`, `"nextGitChange"`, `"nextTab"`, `"previousChangedFile"`, `"previousGitChange"`, `"previousTab"`, `"quickOpen"`, `"redo"`, `"reopenTab"`, `"replace"`, `"revealFile"`, `"save"`, `"saveAll"`, `"selectAll"`, `"selectAllOccurrences"`, `"selectBrackets"`, `"selectLine"`, `"selectNextOccurrence"`, `"shrinkSelection"`, `"sortLinesAscending"`, `"sortLinesDescending"`, `"splitSelection"`, `"switchTest"`, `"toggleBranchPanel"`, `"toggleComment"`, `"toggleFileBlame"`, `"toggleGitView"`, `"toggleLineBlame"`, `"toggleProblems"`, `"toggleWordWrap"`, `"trimWhitespace"`, `"undo"`, `"uppercase"`
+
+### permissions.programs
+
+`object` · Programs for ctx.exec, each as a list with the program and its arguments. The user sees all of it. Use a name on PATH, or ./name for a file in the project. There is no shell. At most 300 bytes each · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
+
+### permissions.programs.*
+
+`array` · `minItems` `1`
+
+### permissions.programs.*[]
+
+`string`
+
+### permissions.targets
+
+`object` · API 2. A fixed command with one {file} or {directory} argument and optionally {names} or {segments} for an anchored filter · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
+
+### permissions.targets.*
+
+`array` · `minItems` `2`
+
+### permissions.targets.*[]
+
+`string`
+
+### permissions.formatters
+
+`array` · API 2. Ordered formatters that read a draft on stdin and print code to stdout · `maxItems` `10`
+
+### permissions.formatters[]
+
+`object` · Required fields are `name`, `files`, `command` · Only listed fields are allowed
+
+### permissions.formatters[].name
+
+`string` · `maxLength` `40`
+
+### permissions.formatters[].files
+
+`array` · `minItems` `1` · `maxItems` `100`
+
+### permissions.formatters[].files[]
+
+`string`
+
+### permissions.formatters[].command
+
+`array` · `minItems` `1`
+
+### permissions.formatters[].command[]
+
+`string`
+
+### permissions.formatters[].config
+
+`array` · `maxItems` `50`
+
+### permissions.formatters[].config[]
+
+`string`
+
+### permissions.formatters[].range
+
+`array`
+
+### permissions.formatters[].range[]
+
+`string`
+
+### permissions.formatters[].local
+
+`boolean` · Prefer a project node_modules/.bin executable
+
+### permissions.formatters[].fragment
+
+`boolean`
+
+### permissions.customPrograms
+
+`object` · Programs for ctx.exec that the user types in once for each project, such as a build command. The value is a title for the field · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
+
+### permissions.customPrograms.*
+
+`string` · `maxLength` `40`
+
+### permissions.accounts
+
+`object` · Services that the user can sign in to. Quack keeps the token and adds it to requests · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
+
+### permissions.accounts.*
+
+`object` · Required fields are `title`, `whoami` · Only listed fields are allowed
+
+### permissions.accounts.*.title
+
+`string` · `maxLength` `40`
+
+### permissions.accounts.*.server
+
+`string` · The API's host name with an optional port. Without it, the user enters one
+
+### permissions.accounts.*.whoami
+
+`object` · A GET request that tells whose token it is · Required fields are `path`, `name` · Only listed fields are allowed
+
+### permissions.accounts.*.whoami.path
+
+`string` · `pattern` `^/`
+
+### permissions.accounts.*.whoami.name
+
+`string` · The field of the JSON response with the account name
+
+### permissions.accounts.*.auth
+
+`"bearer"` or `"token"` or `"private-token"` · How to send the token: Authorization: Bearer, Authorization: token, or Private-Token. bearer by default
+
+### permissions.accounts.*.tokenCommand
+
+`array` · A program that prints a token, if the user chooses it. {account} and {server} are replaced. At most 60 bytes in all, without spaces in an argument · `minItems` `1` · `maxItems` `12`
+
+### permissions.accounts.*.tokenCommand[]
+
+`string`
+
+### permissions.accounts.*.gitServer
+
+`string` · Offer the login that Git has for this server. It must be the server itself or the end of its name, such as example.com for api.example.com, or {server} if the user enters the server
+
+### permissions.accounts.*.write
+
+`boolean` · Allow ctx.send. The user confirms every request
+
+## Conditional requirements
+
+The schema also checks combinations of fields. See [API versions and entry points](../manifest.md#entry-points).
+
+```json
+{
+  "if": {
+    "required": [
+      "main"
+    ]
+  },
+  "then": {
+    "anyOf": [
+      {
+        "required": [
+          "commands"
+        ]
+      },
+      {
+        "required": [
+          "views"
+        ]
+      }
+    ]
+  },
+  "else": {
+    "required": [
+      "languageServers"
+    ],
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "commands"
+          ]
+        },
+        {
+          "required": [
+            "views"
+          ]
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "api": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targets"
+                  ]
+                },
+                {
+                  "required": [
+                    "formatters"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
+```
