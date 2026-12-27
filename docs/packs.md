@@ -26,13 +26,13 @@ An API 3 pack can contain just `quack.json`. Omit either `themes` or `snippets` 
 }
 ```
 
-Run `quack-ext check . --json` in the folder. Choose **Extensions: Load Folder** in Quack, then **Extensions: Reload** after edits. Keep the whole manifest within 64 KiB.
+Run `quack-ext check . --json` in the folder. Choose **Extensions: Load Folder** in Quack, then **Extensions: Reload** after edits. Keep the manifest within 64 KiB, excluding the value of `themes`. The whole file including themes must fit in 512 KiB.
 
 ## Choose a palette
 
 Use **Settings > Appearance > Installed themes** to try a palette. Installing a pack only adds choices. A user who selects your theme follows its installed colors across updates. Keep the key stable when renaming a theme. Removing that key or uninstalling its pack restores Quack. A failed read keeps the last working palette. Other windows refresh when they next scan extensions.
 
-Declare up to 32 entries. Each needs a display name, a built-in base (`Quack`, `Monokai`, `Nord` or `Daylight`) and at least one `#RRGGBB` override. Unspecified colors come from the base. Keys are case sensitive. You can reuse a color or use pure black.
+Declare up to 512 entries. Quack 0.39.1 and earlier accept up to 32 themes and 64 KiB for the entire manifest. Each needs a display name, a built-in base (`Quack`, `Monokai`, `Nord` or `Daylight`) and at least one `#RRGGBB` override. Unspecified colors come from the base. Keys are case sensitive. You can reuse a color or use pure black.
 
 | Area | Color keys |
 |---|---|

@@ -150,7 +150,8 @@ def collect(entry, out, expected=None):
             raise ValueError("incomplete blob")
         return raw
 
-    manifest = json.loads(tool("manifest", blob("quack.json", 65536)))
+    # Quack checks the smaller 64 KiB budget outside the themes object.
+    manifest = json.loads(tool("manifest", blob("quack.json", 512 << 10)))
     if expected and manifest["id"] != expected:
         raise ValueError("ID does not match the entry filename")
     if manifest.get("main") and manifest["main"].removeprefix("./") not in files:
