@@ -70,6 +70,22 @@ class RegistryTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 r.tag_updates(self.folder, index)
 
+    def test_large_theme_pack(self):
+        palette = dict(name="Lagoon", base="Nord", colors=dict(bg="#19232d", pane="#141d26", function="#7adfcf", blue="#9ca2ec"))
+        self.manifest.pop("main")
+        self.manifest.pop("commands")
+        self.manifest.update(api=3, themes={f"lagoon{i}": palette for i in range(512)})
+        self.assertGreater(len(json.dumps(self.manifest)), 65536)
+        with patch.object(r, "api", self.fake):
+            entry = r.collect(self.entry, self.root)
+            self.assertNotIn("themes", entry)
+            self.manifest["snippets"] = {"*": {"large": "x" * 65536}}
+            with self.assertRaisesRegex(ValueError, "64 KiB"):
+                r.collect(self.entry, self.root)
+            self.manifest["description"] = "x" * (512 << 10)
+            with self.assertRaisesRegex(ValueError, "oversized file"):
+                r.collect(self.entry, self.root)
+
     def test_build(self):
         with patch.object(r, "api", self.fake):
             r.build(self.folder, self.root)
