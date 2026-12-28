@@ -19,7 +19,7 @@ export default {
     if (!env.REGISTRY_DISPATCH_TOKEN) return new Response(null, { status: 503 })
     try {
       const id = url.searchParams.get("id") || ""
-      const version = await candidate(id, claims)
+      const version = await candidate(id, claims, env.REGISTRY_DISPATCH_TOKEN)
       // Unlisted repositories can publish their first release before submitting it.
       if (!version) return new Response(null, { status: 204 })
       const status = await env.RELEASES.getByName(id).notify(version)
