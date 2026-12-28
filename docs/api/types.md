@@ -123,7 +123,7 @@ interface SearchHit {
 
 ```ts
 interface SearchResults extends Results<SearchHit> {
-  /** Number of unloaded or binary named drafts skipped instead of using stale disk matches. */
+  /** Number of unloaded named drafts skipped instead of using stale disk matches. */
   readonly skippedDrafts: number
 }
 ```
@@ -148,85 +148,6 @@ interface GitChange {
   readonly staged: boolean
   readonly unstaged: boolean
   readonly untracked: boolean
-}
-```
-
-## CommandTarget
-
-```ts
-interface CommandTarget {
-  readonly kind: "file" | "folder" | "editor" | "selection" | "tab"
-  readonly path: string
-}
-```
-
-A right-click target. The path is relative to the project.
-
-## SearchOptions
-
-```ts
-interface SearchOptions {
-  readonly includeDrafts?: boolean
-  /** API 4. Use Quack's project regular expressions. */
-  readonly regex?: boolean
-  readonly ignoreCase?: boolean
-  readonly wholeWord?: boolean
-  /** API 4. Restrict results to this project-relative directory. */
-  readonly folder?: string
-}
-```
-
-## GitDiff
-
-```ts
-interface GitDiff {
-  readonly patch: string
-  readonly truncated: boolean
-  readonly skippedDrafts: number
-}
-```
-
-A bounded patch for tracked project files. Check truncated and skippedDrafts before treating it as complete.
-
-## DocumentSymbol
-
-```ts
-interface DocumentSymbol {
-  readonly name: string
-  /** Zero-based source line. */
-  readonly line: number
-}
-```
-
-## PageAction
-
-```ts
-type PageAction =
-  | { readonly label: string; readonly command: string }
-  | { readonly label: string; readonly path: string; readonly position?: Position }
-```
-
-A declared command or a project location. Markdown cannot invoke commands.
-
-## ExtensionPage
-
-```ts
-interface ExtensionPage {
-  readonly title: string
-  readonly markdown: string
-  /** API 4. Up to 20 clickable actions. */
-  readonly actions?: readonly PageAction[]
-}
-```
-
-## EditPreview
-
-```ts
-interface EditPreview {
-  readonly title: string
-  readonly edits: readonly TextEdit[]
-  /** The source revision, when edits were computed from a document read. */
-  readonly revision?: string
 }
 ```
 
