@@ -1,0 +1,11 @@
+{
+  "name": "quack-registry-notify",
+  "main": "index.js",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "RELEASES", "class_name": "Releases" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Releases"] }]
+}
