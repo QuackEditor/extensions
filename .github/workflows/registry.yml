@@ -17,6 +17,12 @@ on:
 permissions:
   contents: read
 
+# Serialize full builds so an older deployment cannot overwrite a newer release.
+# Keep tag polls and PR checks out of the publication queue.
+concurrency: >-
+  ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      'registry-refresh' || github.run_id }}
+
 jobs:
   tags:
     if: github.event.schedule == '2-59/5 * * * *'
@@ -40,6 +46,8 @@ jobs:
   registry:
     needs: tags
     name: Validate registry
+    outputs:
+      digest: ${{ steps.index.outputs.digest }}
     if: >-
       (needs.tags.result == 'skipped' || needs.tags.outputs.changed == 'true') && !cancelled() &&
       (github.event_name != 'issues' || startsWith(github.event.issue.title, '[Extension]'))
@@ -106,6 +114,9 @@ jobs:
           else
             python3 registry.py --publish
           fi
+      - id: index
+        if: github.ref == 'refs/heads/main' && github.event_name != 'issues'
+        run: echo "digest=$(sha256sum public/registry.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         if: github.ref == 'refs/heads/main' && github.event_name != 'issues'
         with:
@@ -167,3 +178,24 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+
+      - name: Wait for the deployed index
+        if: github.repository == 'QuackEditor/extensions'
+        env:
+          EXPECTED: ${{ needs.registry.outputs.digest }}
+        run: |
+          for attempt in {1..18}; do
+            if curl -fsS --max-time 10 --max-filesize 8388608 \
+                "https://quackeditor.github.io/extensions/registry.json?run=$GITHUB_RUN_ID-$attempt" -o index.json &&
+                echo "$EXPECTED  index.json" | sha256sum --check --status; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages did not serve the published registry"
+          exit 1
+      - name: Refresh the Quack website
+        if: github.repository == 'QuackEditor/extensions'
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+        run: gh workflow run extensions.yml --repo QuackEditor/Quack --ref main
