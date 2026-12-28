@@ -108,6 +108,30 @@ jobs:
         with:
           path: public
 
+  # GitHub excludes workflow_dispatch jobs from required PR checks. Publish
+  # the result as a commit status, keeping write access out of the test job.
+  reference-status:
+    name: Report reference validation
+    needs: registry
+    if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/docs/stable-api'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Report Validate registry on the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.registry.result }}
+        run: |
+          case "$RESULT" in
+            success|failure) state=$RESULT ;;
+            *) state=error ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f context="Validate registry" -f state="$state" \
+            -f description="Reference validation finished with $RESULT" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
   submission:
     needs: registry
     if: always() && github.event_name == 'issues' && needs.registry.result != 'skipped'
