@@ -66,7 +66,9 @@ For a direct pull request, add `entries/publisher.name.json`, with the filename 
 
 The check selects the highest stable numeric tag such as `v1.10.0` or `1.10.0`. Set `version` to the same number in the tagged manifest. Update by publishing a higher tag.
 
-Official Quack extensions request a registry build after each release. For other extensions the registry checks stable tags on a five-minute schedule. You do not need a token or a notification workflow. GitHub can delay scheduled runs. A daily build also refreshes metadata and untagged repositories.
+Both starters include [notify.yml](https://github.com/QuackEditor/quack-ext-template/blob/main/.github/workflows/notify.yml). Copy it alongside `release.yml` to upgrade an existing project. GitHub signs a short-lived identity token for the notification job. You do not need to configure secrets. The job sends the extension ID and signed identity to Quack's notification service. Only a repository already approved in the directory can trigger a build. Submitting a new extension still requires manual review.
+
+Scheduled tag checks cover projects without the workflow and missed notifications. GitHub can delay scheduled runs. A daily build also refreshes metadata and untagged repositories.
 
 After publication, the registry waits for the new index to be available, then requests a website build. The website and editor catalog update together. Quack also checks for changed indexes and guides on a schedule.
 

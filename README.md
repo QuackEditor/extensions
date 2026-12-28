@@ -16,11 +16,11 @@ The official extensions and both starters call [the shared release workflow](.gi
 
 ## Release notifications
 
-Each official extension has a [notification workflow](https://github.com/QuackEditor/quack-ext-issues/blob/main/.github/workflows/notify.yml). A successful `extension / publish` job in **Release** or a manually published stable GitHub release dispatches `registry.yml` on `main`. Keep the job name in sync when upgrading the shared workflow. A successful Pages deployment waits for the public index to match its SHA-256 digest before dispatching `extensions.yml` in Quack. Scheduled checks remain enabled for third-party repositories and missed notifications.
+Official extensions and both starters call [notify.yml](.github/workflows/notify.yml) after **Release** or a manually published stable GitHub release. The workflow checks the `extension / publish` job result, then uses GitHub OIDC to identify the repository to the [Worker](worker/README.md). Only approved listings with a matching stable release can request a build. Keep scheduled checks enabled for other projects and missed notifications.
 
-To rotate credentials, create two fine-grained GitHub tokens owned by QuackEditor with **Actions** read and write and the default **Metadata** read permission. Limit the first to `extensions` and the second to `Quack`. Run `bash tools/configure-dispatch.sh` locally with an administrator's GitHub CLI login. It sets `REGISTRY_DISPATCH_TOKEN` on the seven official extensions and `SITE_DISPATCH_TOKEN` on this repository. Leave the template and third-party repositories out.
+The Worker holds the registry dispatch credential. The registry still holds `SITE_DISPATCH_TOKEN`, a fine-grained GitHub token limited to QuackEditor/Quack with Actions read and write. Rotate it with `gh secret set SITE_DISPATCH_TOKEN --repo QuackEditor/extensions`. After Pages serves the expected index digest, the registry requests a website build.
 
-To retry a notification, open **Notify the extension registry** in the official extension, choose **Run workflow** on `main` and enter the run ID of a successful **Release**. Verify the registry and website runs and compare the tag and commit in both published indexes. To retry just the website, run **Quack Extensions directory** on Quack's `main`.
+To replay delivery, choose **Notify the extension registry** on the default branch and supply the ID of a successful **Release** run. The Worker ignores versions it has already dispatched. To retry after a downstream failure, run **Quack Extensions** on the registry's main branch or **Quack Extensions directory** on Quack's main branch.
 
 ## Review and delisting
 
