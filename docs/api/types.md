@@ -123,7 +123,7 @@ interface SearchHit {
 
 ```ts
 interface SearchResults extends Results<SearchHit> {
-  /** Number of unloaded named drafts skipped instead of using stale disk matches. */
+  /** Number of unloaded or binary named drafts skipped instead of using stale disk matches. */
   readonly skippedDrafts: number
 }
 ```
@@ -148,6 +148,93 @@ interface GitChange {
   readonly staged: boolean
   readonly unstaged: boolean
   readonly untracked: boolean
+}
+```
+
+## CommandTarget
+
+```ts
+interface CommandTarget {
+  readonly kind: "file" | "folder" | "editor" | "selection" | "tab"
+  readonly path: string
+}
+```
+
+A right-click target. The path is relative to the project.
+
+## SearchOptions
+
+```ts
+interface SearchOptions {
+  readonly includeDrafts?: boolean
+  /** API 4. Use Quack's project regular expressions. */
+  readonly regex?: boolean
+  readonly ignoreCase?: boolean
+  readonly wholeWord?: boolean
+  /** API 4. Restrict results to this project-relative directory. */
+  readonly folder?: string
+}
+```
+
+## GitDiff
+
+```ts
+interface GitDiff {
+  readonly patch: string
+  readonly truncated: boolean
+  readonly skippedDrafts: number
+}
+```
+
+A bounded patch for tracked project files. Check truncated and skippedDrafts before treating it as complete.
+
+## DocumentSymbol
+
+```ts
+interface DocumentSymbol {
+  readonly name: string
+  /** Zero-based source line. */
+  readonly line: number
+}
+```
+
+## PageAction
+
+```ts
+type PageAction =
+  | { readonly label: string; readonly command: string }
+  | { readonly label: string; readonly path: string; readonly position?: Position }
+```
+
+A declared command or a project location. Markdown cannot invoke commands.
+
+## ExtensionPage
+
+```ts
+interface ExtensionPage {
+  readonly title: string
+  readonly markdown: string
+  /**
+   * API 4. Keep a read-only preview tab for this project-relative path.
+   * One tab per extension and path, at most one new tab per run.
+   * When you return to the tab, Quack runs the
+   * optional declared refresh command with a "tab" target for that path.
+   * Older hosts ignore this option. Tabs last for the current session.
+   */
+  readonly tab?: { readonly path: string; readonly refresh?: string }
+  /** API 4. Up to 20 clickable actions. */
+  readonly actions?: readonly PageAction[]
+}
+```
+
+## EditPreview
+
+```ts
+interface EditPreview {
+  readonly title: string
+  readonly edits: readonly TextEdit[]
+  /** The source revision, when edits were computed from a document read. */
+  readonly revision?: string
 }
 ```
 
@@ -410,3 +497,15 @@ interface ProjectStorage {
   remove(key: string): Promise<void>
 }
 ```
+
+## Annotation
+
+```ts
+type Annotation = ({ readonly line: number; readonly range?: never } | { readonly range: Range; readonly line?: never }) & {
+  readonly color: Color
+  /** Up to 40 characters. The first label on a line appears after the code when there is room. */
+  readonly label?: string
+}
+```
+
+API 5. Tint a whole source line (from 0) or a nonempty UTF-16 range.

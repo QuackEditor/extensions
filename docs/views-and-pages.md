@@ -1,5 +1,7 @@
 # Views and pages
 
+For a custom HTML interface or a long-running chat, see [WebViews and interactive programs](webviews.md). API 7 can move the same page between a right sidebar and an editor tab.
+
 Use a view when the user needs a list that stays beside their code. Open a Markdown page when a row needs more room.
 
 ## Declare a view

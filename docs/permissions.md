@@ -17,6 +17,7 @@ Count Words needs only `"documents": "read"`. It counts unsaved edits. Reading f
 | `"git": "checkout"` | Also fetch a ref into a local branch, switch to it and show the push review |
 | `"commands": ["save", "undo"]` | Run these commands of Quack with `ctx.run` |
 | `"programs": { "check": ["make", "check"] }` | Run this program, with exactly these arguments, with `ctx.exec` |
+| `"processes": { "echo": ["cat"] }` | Start a fixed interactive program for a [WebView](webviews.md#webprocess), send JSON lines and read its replies (API 7) |
 | `"targets": { "file": ["bun", "test", "{file}"] }` | Run a fixed command with a checked project path and optional test names (API 2) |
 | `"formatters": [{ "name": "Go", "files": [".go"], "command": ["gofmt"] }]` | Give the editor a command to format drafts with standard input and output (API 2) |
 | `"customPrograms": { "build": "Build command" }` | Run a command that the user types in for each project |
@@ -38,6 +39,8 @@ A command that compares a draft to its saved file needs both sources. These fiel
 Keep the command IDs that you register at the top level, separate from the editor commands that you allow under `permissions.commands`. See the [complete field list](api/manifest.md#permissions).
 
 ## Approval and failure
+
+Declaring `webviews` adds packaged pages to the approval prompt. Changing a page declaration or the command in `permissions.processes` invalidates the previous grant. Moving an open page between the sidebar and a tab keeps its existing approval.
 
 Moving to [API 4](on-demand.md) asks for approval again if your permissions now cover Git patches or the Problems panel. Draft patches need document read, Git read and project read. There is no clipboard read permission.
 

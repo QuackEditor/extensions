@@ -18,6 +18,8 @@ Quack comes with a little word counter you can build on. Run `quack-ext new duck
 - [Themes, snippets and file associations](packs.md) Publish a pack with only a manifest.
 - [Documents](documents.md) Read drafts, work with selections and make undoable edits.
 - [Views and pages](views-and-pages.md) Build a sidebar and open a Markdown page.
+- [Inline hint providers](inline-hints.md) Suggest code at the caret and test it against a draft with API 6.
+- [WebViews and interactive programs](webviews.md) Move a live page between the sidebar and a tab with API 7.
 - [Storage](storage.md) Remember a preference across windows and restarts.
 
 ## Outside the editor
@@ -35,6 +37,8 @@ Quack comes with a little word counter you can build on. Run `quack-ext new duck
 - [Troubleshooting](troubleshooting.md) Find logs and recover from common errors.
 
 ## API reference
+
+The reference follows the latest stable SDK. For newer builds, see the [API levels](manifest.md#identity-and-versions), [inline hints](inline-hints.md) and [WebView API](webviews.md).
 
 - [Quack API](api/quack.md) Commands, views, documents, project files, services and UI.
 - [Command context](api/context.md) Methods available during a command or view action.
