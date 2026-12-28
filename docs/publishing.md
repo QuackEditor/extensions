@@ -9,6 +9,8 @@ You can share a Git URL directly or list your extension in the [Quack directory]
 3. Commit the manifest, TypeScript sources and assets. Leave out `node_modules`. Quack builds from the files you publish. `.quack/` holds editor types and the schema.
 4. Push to GitHub. Both starters include a release workflow. If you prefer to publish by hand, remove `.github/workflows/release.yml` and [tag the commit yourself](#manual-releases).
 
+If the extension declares [WebViews](webviews.md), include the built HTML in the published commit. Keep its scripts and styles inline. The registry collects files directly from Git and does not run your frontend build.
+
 ## Automatic releases
 
 Projects created with `quack-ext new` or the [GitHub template](https://github.com/QuackEditor/quack-ext-template) include the same workflow. To add it to an existing project, copy [release.yml](https://github.com/QuackEditor/quack-ext-template/blob/main/.github/workflows/release.yml) to `.github/workflows/release.yml`. It uses the repository's built-in GitHub token. Leave Actions enabled and allow the workflow to write repository contents.

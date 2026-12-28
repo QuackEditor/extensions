@@ -45,6 +45,24 @@ Lines and characters start at zero. Characters count UTF-16 code units, like Jav
 
 `doc.selection` is the primary range. `doc.selections` includes it first. To select a whole word under your control, use [ctx.select](api/context.md#ctxselect) with a range or a list of non-overlapping ranges. Selection needs read access. When using selections to edit, compare `doc.revision` with the revision from `read` first.
 
+## Annotate a draft
+
+API 5 adds [`ui.setAnnotations`](api/quack.md#uisetannotations). Use document read access to highlight a whole line or a nonempty UTF-16 range. For example, a coverage command can mark the first line of the active file.
+
+```ts
+const doc = await documents.active()
+if (doc) {
+  const { revision } = await documents.read(doc.path)
+  await ui.setAnnotations({
+    path: doc.path,
+    revision,
+    marks: [{ line: 0, color: "green", label: "1 hit" }],
+  })
+}
+```
+
+Each call replaces your previous marks on that file. Editing or closing the document clears them. Pass `null` to clear your marks across all files. If the draft changed between reading and marking, Quack returns `StaleDocument`. In tests, inspect [`editor.annotations(path)`](api/test.md#editorannotations).
+
 ## Listen for changes
 
 Register [onDidActivate](api/quack.md#documentsondidactivate), [onDidChange](api/quack.md#documentsondidchange) or [onDidSave](api/quack.md#documentsondidsave) in `activate`. Each returns a disposable registration. Events arrive after the action, can be grouped or missed, and cannot block a save. Read the current state when you need it.

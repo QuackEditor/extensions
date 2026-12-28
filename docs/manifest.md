@@ -25,11 +25,23 @@ Pick your own lowercase `publisher.name` before you publish. Keep it stable. Qua
 
 - `name` appears in the UI. Use a short, recognizable name.
 - `version` is your extension release, for example `1.2.0`. Match it to the [release tag](publishing.md).
-- `api` is the Quack API level. Quack accepts levels 1 through 4. Use at least 2 for test targets and formatters. Use 3 for [project commands](project-commands.md), project storage and [theme and snippet packs](packs.md). Use 4 for [on-demand tools](on-demand.md) and file associations. An older editor can show a listing as incompatible before installation.
+- `api` is the minimum Quack extension API your code needs. Choose the lowest level that includes your features. An older editor can show a listing as incompatible before installation.
+
+| API | Features added |
+| --- | --- |
+| 1 | [Commands](commands.md), [views and pages](views-and-pages.md), documents and services |
+| 2 | [Test targets and formatters](tools.md) |
+| 3 | [Project commands](project-commands.md), project storage, [themes and snippets](packs.md) |
+| 4 | [On-demand tools](on-demand.md), clipboard writes and file associations |
+| 5 | [Document annotations](documents.md#annotate-a-draft) |
+| 6 | [Inline hint providers](inline-hints.md) |
+| 7 | [Packaged WebViews and interactive programs](webviews.md) |
+
+Check the [stable manifest schema](api/manifest.md#api) for released levels. For a development build, run `quack-ext types .` from that build and check the `api` values in `.quack/manifest.schema.json`.
 
 ## Entry points
 
-With `main`, point to a TypeScript file that exports a synchronous `activate` function. Declare at least one command or view. Match every ID exactly in the code. A language server can live alongside them.
+With `main`, point to a TypeScript file that exports a synchronous `activate` function. Declare a command, a view or an inline hint provider. A WebView needs a command or another action to open it. Match every ID exactly in the code. A language server can live alongside them.
 
 For a [language server](language-servers.md), [theme, snippet or file association pack](packs.md) without a script, omit `main`, `commands`, `views` and `permissions`. Quack reads the declarations from the manifest.
 
