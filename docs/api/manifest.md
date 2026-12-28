@@ -56,23 +56,15 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1` or `2` or `3` or `4`
+`1` or `2` or `3`
 
 ## main
 
-`string` · The file that exports activate. Leave it out if the extension only adds file associations, language servers, snippets or themes · `pattern` `\.ts$`
-
-## fileAssociations
-
-`object` · API 4. Map lowercase suffixes to built-in syntax names without running code · Names must match `^\.[a-z0-9_+-]{1,32}$` · `minProperties` `1` · `maxProperties` `100`
-
-### fileAssociations.*
-
-`"ada"`, `"assembly"`, `"c"`, `"c#"`, `"c++"`, `"clojure"`, `"cobol"`, `"css"`, `"dart"`, `"delphi"`, `"dockerfile"`, `"elixir"`, `"elm"`, `"erlang"`, `"f#"`, `"fortran"`, `"gdscript"`, `"gleam"`, `"glsl"`, `"go"`, `"go checksums"`, `"go module"`, `"groovy"`, `"haskell"`, `"html"`, `"java"`, `"javascript"`, `"json"`, `"jsx"`, `"julia"`, `"kotlin"`, `"lisp"`, `"lua"`, `"makefile"`, `"markdown"`, `"matlab"`, `"mojo"`, `"nix"`, `"objective-c"`, `"ocaml"`, `"odin"`, `"perl"`, `"php"`, `"plain text"`, `"powershell"`, `"prolog"`, `"python"`, `"r"`, `"ruby"`, `"rust"`, `"scala"`, `"shell"`, `"solidity"`, `"sql"`, `"swift"`, `"toml"`, `"tsx"`, `"typescript"`, `"vba"`, `"visual basic"`, `"yaml"`, `"zig"`
+`string` · The file that exports activate. Leave it out if the extension only adds language servers, snippets or themes · `pattern` `\.ts$`
 
 ## themes
 
-`object` · API 3. Named palettes with overrides for any built-in theme. Up to 512 KiB for the manifest, including up to 64 KiB outside themes · Names must match `^[a-z][a-zA-Z0-9-]*$` · Names have a maximum length of `64` · `minProperties` `1` · `maxProperties` `512`
+`object` · API 3. Named palettes with overrides for any built-in theme · Names must match `^[a-z][a-zA-Z0-9-]*$` · Names have a maximum length of `64` · `minProperties` `1` · `maxProperties` `32`
 
 ### themes.*
 
@@ -117,26 +109,6 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### commands.*.title
 
 `string` · Shown in the command palette after the name of the extension · `minLength` `1` · `maxLength` `80`
-
-### commands.*.menus
-
-`array` · API 4. Show this command on right-click · `minItems` `1` · `uniqueItems` `true`
-
-### commands.*.menus[]
-
-`"file"`, `"folder"`, `"editor"`, `"selection"`, `"tab"`
-
-### commands.*.when
-
-`object` · Required fields are `extensions` · Only listed fields are allowed
-
-### commands.*.when.extensions
-
-`array` · `minItems` `1` · `maxItems` `100`
-
-### commands.*.when.extensions[]
-
-`string` · `pattern` `^\.[a-z0-9_+-]{1,32}$`
 
 ### commands.*.shortcut
 
@@ -214,17 +186,13 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 `object` · Only listed fields are allowed
 
-### permissions.clipboard
-
-`"write"` · API 4. Copy text from a command. No clipboard reads
-
 ### permissions.documents
 
 `"read"` or `"edit"` · Open documents. edit includes read
 
 ### permissions.project
 
-`"read"` · Read files of the project. API 3 adds file and text searches. With document read, API 4 can read existing diagnostics
+`"read"` · Read files of the project. API 3 adds file and text searches
 
 ### permissions.hosts
 
@@ -236,7 +204,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### permissions.git
 
-`"read"` or `"checkout"` · read gives the names of branches and remotes. With project read, API 3 can list changed paths and API 4 can read diffs. checkout can fetch and switch branches and show the push review
+`"read"` or `"checkout"` · read gives the names of branches and remotes. With project read, API 3 can also list changed paths. checkout can fetch and switch branches and show the push review
 
 ### permissions.commands
 
@@ -412,11 +380,6 @@ The schema also checks combinations of fields. See [API versions and entry point
     "anyOf": [
       {
         "required": [
-          "fileAssociations"
-        ]
-      },
-      {
-        "required": [
           "languageServers"
         ]
       },
@@ -501,53 +464,6 @@ The schema also checks combinations of fields. See [API versions and entry point
               ]
             }
           ]
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "api": {
-            "enum": [
-              1,
-              2,
-              3
-            ]
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "fileAssociations"
-          ]
-        },
-        "properties": {
-          "permissions": {
-            "not": {
-              "required": [
-                "clipboard"
-              ]
-            }
-          },
-          "commands": {
-            "additionalProperties": {
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "menus"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "when"
-                    ]
-                  }
-                ]
-              }
-            }
-          }
         }
       }
     }

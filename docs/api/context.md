@@ -9,80 +9,8 @@ Quack passes `ctx` to a command or view action. See [commands](../commands.md) f
 Belongs to one run of a command or view action. Only this object can take
 the focus. Methods that take focus fail with "UserMoved" when the user
 moves on. Read-only scans can finish while the user continues editing.
-File, text, symbol and Git scans share one slot per window and a 10 second timeout.
+File, text and Git scans share one slot per window and a 10 second timeout.
 Results are capped at 1,000 items or 512 KiB of paths and excerpts.
-
-### ctx.target
-
-```ts
-readonly target: CommandTarget | undefined
-```
-
-API 4. Available only for a menu invocation.
-
-### ctx.pickMany
-
-```ts
-pickMany<T>(items: Iterable<PickItem<T>>, options?: { readonly title?: string }): Promise<T[] | undefined>
-```
-
-API 4. Choose multiple items from up to 1,000 rows. Done returns values in input order. Escape cancels.
-
-### ctx.copyText
-
-```ts
-copyText(text: string): Promise<void>
-```
-
-API 4. A command in the focused window can write up to 1 MiB. Needs clipboard write.
-
-### ctx.readSelections
-
-```ts
-readSelections(): Promise<string[]>
-```
-
-API 4. Read up to 1 MiB of selected text, main selection first, even in a large file. Needs document read.
-
-### ctx.replaceSelections
-
-```ts
-replaceSelections(texts: readonly string[]): Promise<void>
-```
-
-API 4. One replacement per selection, main first, as one undo step. Needs document edit.
-
-### ctx.previewEdits
-
-```ts
-previewEdits(preview: EditPreview): Promise<void>
-```
-
-API 4. Resolves when the comparison opens. Only Apply changes the draft, in one undo step. Needs document edit.
-
-### ctx.symbols
-
-```ts
-symbols(): Promise<Results<DocumentSymbol>>
-```
-
-API 4. Get the current draft's native outline without starting a server. Needs document read.
-
-### ctx.diagnostics
-
-```ts
-diagnostics(): Promise<Results<Problem>>
-```
-
-API 4. Snapshot the Problems panel without running checks. Needs project and document read.
-
-### ctx.gitDiff
-
-```ts
-gitDiff(options?: { readonly staged?: boolean; readonly includeDrafts?: boolean; readonly path?: string }): Promise<GitDiff>
-```
-
-API 4. Compare disk against the index, or the index against HEAD with staged. Needs Git and project read. Drafts require document read and cannot be combined with staged.
 
 ### ctx.signal
 
@@ -127,12 +55,11 @@ API 3. Match paths as in Quick Open. Needs project read. Omit the query for all 
 ### ctx.searchText
 
 ```ts
-searchText(query: string, options?: SearchOptions): Promise<SearchResults>
+searchText(query: string, options?: { readonly includeDrafts?: boolean }): Promise<SearchResults>
 ```
 
-API 3. Find a single-line query up to 4,096 bytes. Defaults to a case-sensitive literal. Needs project read.
+API 3. Find a single-line literal up to 4,096 bytes, case sensitive. Needs project read.
 Searches disk unless includeDrafts is true, which also needs document read.
-API 4 adds regex, ignoreCase, wholeWord and folder.
 Loaded text drafts replace saved matches. Unloaded drafts are skipped and counted.
 Returns at most 1,000 hits. One scan per window, cancelled with the command.
 
@@ -181,13 +108,12 @@ Opens a file of the project in a tab.
 ### ctx.showPage
 
 ```ts
-showPage(page: ExtensionPage): Promise<void>
+showPage(page: { readonly title: string; readonly markdown: string }): Promise<void>
 ```
 
 Shows a read-only page in place of the editor, until the user closes it
 or opens a file. It replaces an earlier page. At most 256 KiB of
 Markdown. Images show their alternative text, and HTML is left out.
-API 4 adds native action buttons for declared commands and project locations.
 
 ```ts
 await ctx.showPage({ title: "Issue 12", markdown: `# ${issue.title}\n\n${issue.body}` })
