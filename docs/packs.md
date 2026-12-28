@@ -53,7 +53,7 @@ Use `ctx.insertSnippet("SELECT ${1:*} FROM ${2:table}$0")` in a [command](projec
 
 ## Associate file extensions
 
-An API 4 pack can map unfamiliar suffixes to [built-in syntax names](api/manifest.md#fileassociations). This complete `quack.json` needs no entry point or permissions.
+In Quack versions that support API 4, a pack can map unfamiliar suffixes to built-in syntax names. This complete `quack.json` needs no entry point or permissions.
 
 ```json
 {
