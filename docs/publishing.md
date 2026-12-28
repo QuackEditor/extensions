@@ -7,7 +7,29 @@ You can share a Git URL directly or list your extension in the [Quack directory]
 1. Put [quack.json](manifest.md) at the root. Pick a stable publisher ID, a short description and a three-part `version`.
 2. Run `quack-ext types .`, `quack-ext check .` and `quack-ext test .`. [Load the folder](getting-started.md#try-it-in-quack) and try the release locally.
 3. Commit the manifest, TypeScript sources and assets. Leave out `node_modules`. Quack builds from the files you publish. `.quack/` holds editor types and the schema.
-4. Push your release commit. For version `1.2.0`, tag that commit with `git tag v1.2.0` and run `git push origin v1.2.0`.
+4. Push to GitHub. Both starters include a release workflow. If you prefer to publish by hand, remove `.github/workflows/release.yml` and [tag the commit yourself](#manual-releases).
+
+## Automatic releases
+
+Projects created with `quack-ext new` or the [GitHub template](https://github.com/QuackEditor/quack-ext-template) include the same workflow. To add it to an existing project, copy [release.yml](https://github.com/QuackEditor/quack-ext-template/blob/main/.github/workflows/release.yml) to `.github/workflows/release.yml`. It uses the repository's built-in GitHub token. Leave Actions enabled and allow the workflow to write repository contents.
+
+Replace the `example.` publisher in `quack.json` and choose your first version, such as `0.1.0`. Commit a change like `feat: count words`. On pull requests and pushes to your default branch, the workflow builds `quack-ext` from Quack's `main` branch and runs `check` and `test`. Only a passing default branch build can publish a GitHub release.
+
+The first release uses the manifest version. After that, the workflow looks at commits since the highest stable tag and picks the largest increase.
+
+| Commit message | From `0.1.2` |
+| --- | --- |
+| `fix: handle empty files`, `perf: reduce allocations` or `revert: restore sorting` | `0.1.3` |
+| `feat(menu): add a command`, `fix!: change the output` or a `BREAKING CHANGE:` footer | `0.2.0` |
+| Only documentation, tests, CI or other changes without a release prefix | No release |
+
+Use the prefix in the final commit message when squash merging. A higher version set in the manifest takes precedence on the next release. When the workflow needs to update `quack.json`, it makes a version commit just for the tag. Your default branch stays unchanged. Direct Git installs see the version on that branch. The directory uses the tagged version.
+
+To retry a failed build, run **Release** from the Actions tab on your default branch. The workflow checks for an existing tag before publishing again. Listing a repository in the directory still requires a [submission](#submit-to-the-directory).
+
+## Manual releases
+
+Set `version` in `quack.json` and push the matching commit. For version `1.2.0`, tag that commit with `git tag v1.2.0` and run `git push origin v1.2.0`.
 
 ## Share a Git URL
 

@@ -28,6 +28,7 @@ You should see three passing tests. They cover a document, an empty editor and e
 | `src/words.ts` | The word counting function |
 | `src/main.test.ts` | Examples of the behavior you expect |
 | `tsconfig.json` and `.quack/` | Editor setup, generated declarations and schema |
+| `.github/workflows/release.yml` | [Automatic checks and releases](publishing.md#automatic-releases) on GitHub |
 | `AGENTS.md` | Project instructions for coding assistants |
 
 ## Try it in Quack

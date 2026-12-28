@@ -1,0 +1,86 @@
+name: Release a Quack extension
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Plan after any earlier publication. A PR must never displace a queued release.
+concurrency: ${{ github.event_name == 'pull_request' && github.run_id || 'quack-extension-release' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - &extension
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: extension
+          fetch-depth: 0
+          persist-credentials: false
+      - &automation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: automation
+          persist-credentials: false
+      - name: Prepare the manifest to test
+        id: plan
+        working-directory: extension
+        run: python3 ../automation/release.py plan
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: QuackEditor/Quack
+          ref: main
+          path: quack
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: quack/go.mod
+          cache-dependency-path: quack/go.sum
+      - name: Build quack-ext
+        working-directory: quack
+        run: go build -o ../quack-ext ./cmd/quack-ext
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        if: hashFiles('extension/tsconfig.json') != ''
+        with:
+          bun-version: '1.4.0'
+      - name: Install TypeScript
+        if: hashFiles('extension/tsconfig.json') != ''
+        run: |
+          # Projects from quack-ext new can use the SDK's compiler without a package.json.
+          if [[ -f extension/bun.lock ]]; then cd extension; else cd quack/extensions; fi
+          bun install --frozen-lockfile --ignore-scripts
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check and test the extension
+        working-directory: extension
+        shell: bash
+        run: |
+          ../quack-ext check . --json | tee "$RUNNER_TEMP/check.json"
+          jq -e '.types != "skipped"' "$RUNNER_TEMP/check.json"
+          ../quack-ext test . --json
+
+  publish:
+    needs: check
+    if: >-
+      needs.check.outputs.tag && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      github.repository != 'QuackEditor/quack-ext-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # Recreate the candidate in a clean checkout. Never run extension code with write access.
+      - *extension
+      - *automation
+      - name: Publish the tested version
+        working-directory: extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: python3 ../automation/release.py publish
