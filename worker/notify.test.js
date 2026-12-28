@@ -25,6 +25,7 @@ test("only accept recent GitHub identities for this audience and event", async (
 test("require an approved repository and a matching stable release", async () => {
   function check(...objects) {
     return candidate(manifest.id, claims, async (url, opts) => {
+      assert.equal(opts.redirect, "manual")
       assert.equal(opts.headers.Authorization, undefined)
       return Response.json(objects.shift())
     })
@@ -45,6 +46,7 @@ test("dispatch only monotonically increasing versions and retry failed requests"
   let calls = 0
   const send = version => dispatch(storage, version, "test", async (url, options) => {
     assert.equal(url, "https://api.github.com/repos/QuackEditor/extensions/actions/workflows/registry.yml/dispatches")
+    assert.equal(options.redirect, "manual")
     assert.deepEqual(JSON.parse(options.body), { ref: "main" })
     return new Response(null, { status: ++calls === 1 ? 503 : 204 })
   })
