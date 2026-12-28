@@ -85,6 +85,12 @@ jobs:
       - name: Test extension releases in temporary repositories
         if: github.event_name == 'pull_request'
         run: python3 -m unittest test_release
+      - name: Test release notification checks
+        if: github.event_name == 'pull_request'
+        working-directory: worker
+        run: |
+          npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          npm test
       - name: Verify the generated commit against the published SDK
         if: github.ref == 'refs/heads/docs/stable-api' || github.head_ref == 'docs/stable-api'
         env:
