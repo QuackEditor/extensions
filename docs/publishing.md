@@ -66,7 +66,9 @@ For a direct pull request, add `entries/publisher.name.json`, with the filename 
 
 The check selects the highest stable numeric tag such as `v1.10.0` or `1.10.0`. Set `version` to the same number in the tagged manifest. Update by publishing a higher tag.
 
-Every five minutes a scheduled job compares the current index with the highest stable tag and commit of each listed extension. A change triggers validation and publication. Quack checks for a new index every five minutes and publishes the website and editor catalog together. GitHub may delay scheduled jobs. No per-extension workflow or extra token is required. The daily build also refreshes metadata and untagged repositories.
+Official Quack extensions request a registry build after each release. For other extensions the registry checks stable tags on a five-minute schedule. You do not need a token or a notification workflow. GitHub can delay scheduled runs. A daily build also refreshes metadata and untagged repositories.
+
+After publication, the registry waits for the new index to be available, then requests a website build. The website and editor catalog update together. Quack also checks for changed indexes and guides on a schedule.
 
 For repositories without releases, add an optional `commit` with the full 40-character starting SHA to keep the listing stable until the first tag. Without either, the build resolves the default branch. The generated index always records an exact commit.
 

@@ -14,6 +14,14 @@ Follow the [publishing guide](docs/publishing.md) to prepare a release, add list
 
 The official extensions and both starters call [the shared release workflow](.github/workflows/release.yml) from their own repositories. It runs independently of the registry collector. Pin callers to a reviewed commit of this repository so they use the same revision of the workflow and [release script](release.py). Run `python3 -m unittest test_release` to check version selection and publishing with local Git repositories.
 
+## Release notifications
+
+Each official extension has a [notification workflow](https://github.com/QuackEditor/quack-ext-issues/blob/main/.github/workflows/notify.yml). A successful `extension / publish` job in **Release** or a manually published stable GitHub release dispatches `registry.yml` on `main`. Keep the job name in sync when upgrading the shared workflow. A successful Pages deployment waits for the public index to match its SHA-256 digest before dispatching `extensions.yml` in Quack. Scheduled checks remain enabled for third-party repositories and missed notifications.
+
+To rotate credentials, create two fine-grained GitHub tokens owned by QuackEditor with **Actions** read and write and the default **Metadata** read permission. Limit the first to `extensions` and the second to `Quack`. Run `bash tools/configure-dispatch.sh` locally with an administrator's GitHub CLI login. It sets `REGISTRY_DISPATCH_TOKEN` on the seven official extensions and `SITE_DISPATCH_TOKEN` on this repository. Leave the template and third-party repositories out.
+
+To retry a notification, open **Notify the extension registry** in the official extension, choose **Run workflow** on `main` and enter the run ID of a successful **Release**. Verify the registry and website runs and compare the tag and commit in both published indexes. To retry just the website, run **Quack Extensions directory** on Quack's `main`.
+
 ## Review and delisting
 
 * Require **Validate registry** to pass before merging into `main`. Maintainers decide when to merge. No separate approval is required. Review changes to the generator and workflows separately from submissions.
