@@ -24,7 +24,8 @@ export default {
       if (!version) return new Response(null, { status: 204 })
       const status = await env.RELEASES.getByName(id).notify(version)
       return new Response(null, { status })
-    } catch {
+    } catch (error) {
+      console.error("Registry notification failed", error.message)
       return new Response(null, { status: 502 })
     }
   },

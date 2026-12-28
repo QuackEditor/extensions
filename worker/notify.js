@@ -23,7 +23,7 @@ export async function identity(token, key = keys) {
 export async function candidate(id, claims, request = fetch) {
   if (!/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/.test(id) || id.length > 200) return
   async function get(url, accept = "application/vnd.github+json") {
-    const response = await request(url, { headers: { ...headers, Accept: accept }, redirect: "error" })
+    const response = await request(url, { headers: { ...headers, Accept: accept }, redirect: "manual" })
     if (response.status === 404) return
     if (!response.ok) throw new Error("GitHub returned " + response.status)
     return response.json()
@@ -48,7 +48,7 @@ export async function dispatch(storage, version, token, request = fetch) {
   const last = await storage.get("version")
   if (last && last.localeCompare(version, "en", { numeric: true }) >= 0) return 204
   const response = await request(registry + "/actions/workflows/registry.yml/dispatches", {
-    method: "POST", redirect: "error",
+    method: "POST", redirect: "manual",
     headers: { ...headers, Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify({ ref: "main" }),
   })
