@@ -24,7 +24,7 @@ test("only accept recent GitHub identities for this audience and event", async (
 
 test("require an approved repository and a matching stable release", async () => {
   function check(...objects) {
-    return candidate(manifest.id, claims, async (url, opts) => {
+    return candidate(manifest.id, claims, "test", async (url, opts) => {
       assert.equal(opts.redirect, "manual")
       assert.equal(opts.headers.Authorization, undefined)
       return Response.json(objects.shift())
@@ -56,4 +56,16 @@ test("dispatch only monotonically increasing versions and retry failed requests"
   assert.equal(await send("1.10.0"), 204)
   assert.equal(await send("1.9.1"), 204)
   assert.equal(calls, 3)
+})
+
+test("retry throttled public reads with GitHub credentials and refuse redirects", async () => {
+  const calls = []
+  const read = async (url, opts) => {
+    assert.equal(new URL(url).origin, "https://api.github.com")
+    assert.equal(opts.redirect, "manual")
+    calls.push(opts.headers.Authorization)
+    return new Response(null, { status: calls.length === 1 ? 403 : 302 })
+  }
+  await assert.rejects(candidate(manifest.id, claims, "test", read), /302/)
+  assert.deepEqual(calls, [undefined, "Bearer test"])
 })

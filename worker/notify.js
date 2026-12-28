@@ -20,10 +20,18 @@ export async function identity(token, key = keys) {
 }
 
 // Treat the notification as a hint. Read the approval and release independently.
-export async function candidate(id, claims, request = fetch) {
+export async function candidate(id, claims, token, request = fetch) {
   if (!/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/.test(id) || id.length > 200) return
   async function get(url, accept = "application/vnd.github+json") {
-    const response = await request(url, { headers: { ...headers, Accept: accept }, redirect: "manual" })
+    const options = { headers: { ...headers, Accept: accept }, redirect: "manual" }
+    let response = await request(url, options)
+    // Workers share public egress addresses. Retry throttled reads against
+    // GitHub's authenticated quota, never forwarding credentials to redirects.
+    if ([403, 429].includes(response.status) && new URL(url).origin === "https://api.github.com") {
+      response = await request(url, {
+        ...options, headers: { ...options.headers, Authorization: "Bearer " + token },
+      })
+    }
     if (response.status === 404) return
     if (!response.ok) throw new Error("GitHub returned " + response.status)
     return response.json()
