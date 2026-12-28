@@ -12,6 +12,8 @@ Authors keep their code in their own Git repositories. This project publishes a 
 
 Follow the [publishing guide](docs/publishing.md) to prepare a release, add listing details, submit a repository and publish updates.
 
+The official extensions and both starters call [the shared release workflow](.github/workflows/release.yml) from their own repositories. It runs independently of the registry collector. Pin callers to a reviewed commit of this repository so they use the same revision of the workflow and [release script](release.py). Run `python3 -m unittest test_release` to check version selection and publishing with local Git repositories.
+
 ## Review and delisting
 
 * Require **Validate registry** to pass before merging into `main`. Maintainers decide when to merge. No separate approval is required. Review changes to the generator and workflows separately from submissions.
