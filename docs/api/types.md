@@ -339,6 +339,44 @@ interface ViewItem {
 }
 ```
 
+## WebProcess
+
+```ts
+interface WebProcess {
+  /** Await sends to preserve order. One JSON value per line, up to 1 MiB. */
+  send(message: Json): Promise<void>
+  stop(): Promise<void>
+}
+```
+
+API 7. One approved JSON lines process per live WebView.
+
+## WebView
+
+```ts
+interface WebView {
+  /** Send up to 256 KiB of JSON after onOpen. */
+  postMessage(message: Json): Promise<void>
+  /** Moving the view leaves it, its page and its process alive. */
+  onDispose(handler: () => void): Disposable
+  /** Runs the exact permissions.processes command in this project until stopped or closed. */
+  startProcess(id: string, handler: {
+    onMessage(message: Json): void | Promise<void>
+    onExit?(reason: string): void | Promise<void>
+  }): Promise<WebProcess>
+}
+```
+
+## WebViewProvider
+
+```ts
+interface WebViewProvider {
+  /** Also called after a renderer recovery. Restore state without restarting the process. */
+  onOpen?(ctx: CommandContext, view: WebView): void | Promise<void>
+  onMessage(ctx: CommandContext, view: WebView, message: Json): void | Promise<void>
+}
+```
+
 ## ViewProvider
 
 ```ts
@@ -353,6 +391,72 @@ interface ViewProvider {
   open?(ctx: CommandContext, item: string): Promise<void> | void
   /** Called with the id of the chosen entry of an item's menu. */
   action?(ctx: CommandContext, item: string, action: string): Promise<void> | void
+}
+```
+
+## InlineHint
+
+```ts
+interface InlineHint {
+  readonly text: string
+  /** Omit to insert at the caret. A replacement must touch or contain the caret. */
+  readonly range?: Range
+}
+```
+
+A suggestion for the original draft. Newlines are allowed in either form.
+
+## InlineHintLines
+
+```ts
+interface InlineHintLines {
+  /** Text on either side of the cursor, preserving the original line endings. */
+  readonly prefix: string
+  readonly suffix: string
+  /** Surrounding lines in document order without line endings or the cursor line. */
+  readonly beforeLines: readonly string[]
+  readonly afterLines: readonly string[]
+  readonly beforeCursor: string
+  readonly afterCursor: string
+  /** The requested window exceeded the byte limit. */
+  readonly truncated: boolean
+}
+```
+
+## InlineHintContext
+
+```ts
+interface InlineHintContext {
+  /** API 8. Opaque identity for this open draft, stable across revisions in this window. */
+  readonly draftId: string
+  /** Project-relative path, omitted for untitled drafts. */
+  readonly path?: string
+  readonly language: string
+  readonly revision: string
+  readonly position: Position
+  readonly trigger: "automatic" | "manual"
+  /** Pass this to asynchronous work so it stops when the user moves on. */
+  readonly signal: AbortSignal
+  /**
+   * Read from this request's draft. Counts exclude the current line.
+   * Each side supports 0 to 500 lines and up to 64 KiB, including the
+   * current line fragment. Needs documents read or edit permission.
+   */
+  readLines(options: { readonly beforeLines: number; readonly afterLines: number }): Promise<InlineHintLines>
+}
+```
+
+## InlineHintProvider
+
+```ts
+interface InlineHintProvider {
+  /**
+   * Return up to 20 suggestions in priority order, or [] to decline.
+   * Each text may contain up to 16 KiB and 200 line breaks. Ranges
+   * span at most 64 KiB within 500 lines of the cursor. Invalid
+   * alternatives are skipped. Pass ctx.signal to http.fetch.
+   */
+  provide(ctx: InlineHintContext): Promise<readonly InlineHint[]>
 }
 ```
 
@@ -394,7 +498,10 @@ interface TextEdit {
 
 ```ts
 interface Login {
+  /** For an API key, the service title from the manifest. */
   readonly name: string
+  /** True when a shared API key could only be kept in the current host process. */
+  readonly sessionOnly?: boolean
   /** With the port, if it isn't 443. */
   readonly server: string
 }
@@ -452,6 +559,8 @@ interface FetchOptions extends CallOptions {
   /**
    * Adds the user's login for this account. The URL must be on its server,
    * the method GET or HEAD, and the headers those that `ctx.send` allows.
+   * API 8: accounts declared with apiKey instead allow only POST to
+   * exact paths listed in apiKey.post. The host attaches a bearer key.
    * Redirects are not followed. Use `ctx.send` to change something.
    */
   readonly account?: string

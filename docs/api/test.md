@@ -22,6 +22,14 @@ function run(command: string, target?: CommandTarget): Promise<void>
 
 Runs a command like the user would, and fails if the command fails.
 
+## provideHints
+
+```ts
+function provideHints(language: string, trigger?: "automatic" | "manual"): Promise<InlineHint[]>
+```
+
+Ask the provider at the active fake document's main caret.
+
 ## items
 
 ```ts
@@ -82,7 +90,29 @@ interface FakeResponse {
 }
 ```
 
+## FakeWebView
+
+```ts
+interface FakeWebView {
+  readonly location: "right" | "tab"
+  readonly messages: readonly Json[]
+  readonly program: string | undefined
+  readonly input: readonly Json[]
+  postMessage(message: Json): Promise<void>
+  output(message: Json): Promise<void>
+  close(): void
+}
+```
+
+A test page and its simulated JSON lines program. No browser or child is started.
+
 ## editor
+
+### editor.webView
+
+```ts
+webView(id: string): FakeWebView | undefined
+```
 
 ### editor.setDocument
 

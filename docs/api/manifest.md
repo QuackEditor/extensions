@@ -56,7 +56,11 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1`, `2`, `3`, `4`, `5`
+`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`
+
+## inlineHints
+
+`true` · Provide inline completions when selected in project settings
 
 ## main
 
@@ -141,6 +145,22 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### commands.*.shortcut
 
 `string` · A suggestion such as Ctrl+Alt+K or Ctrl+Alt+K S. It works only while nothing else has it, and the user can change it in Settings · `pattern` `^(((Ctrl\+(Alt\+)?|Alt\+)(Shift\+)?[A-Z0-9]|(Ctrl\+)?(Alt\+)?(Shift\+)?F([1-9]|1[0-2]))( (Ctrl\+)?(Alt\+)?(Shift\+)?[A-Z0-9])?)?$`
+
+## webviews
+
+`object` · Names must match `^[a-z][a-zA-Z0-9-]*$` · `minProperties` `1` · `maxProperties` `20`
+
+### webviews.*
+
+`object` · Required fields are `title`, `entry` · Only listed fields are allowed
+
+### webviews.*.title
+
+`string` · `minLength` `1` · `maxLength` `40`
+
+### webviews.*.entry
+
+`string` · A self-contained HTML file in this extension, up to 1 MiB · `pattern` `[.]html$` · `maxLength` `255`
 
 ## views
 
@@ -246,6 +266,18 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 `"addCursorAbove"`, `"addCursorBelow"`, `"deleteLine"`, `"duplicateLineDown"`, `"duplicateLineUp"`, `"expandSelection"`, `"find"`, `"findInProject"`, `"findNext"`, `"findPrevious"`, `"goBack"`, `"goForward"`, `"goToLastEdit"`, `"goToLine"`, `"goToMatchingBracket"`, `"goToSymbol"`, `"indentWithSpaces"`, `"indentWithTabs"`, `"insertLineAbove"`, `"insertLineBelow"`, `"joinLines"`, `"lastTab"`, `"lowercase"`, `"moveLineDown"`, `"moveLineUp"`, `"newTab"`, `"nextChangedFile"`, `"nextGitChange"`, `"nextTab"`, `"previousChangedFile"`, `"previousGitChange"`, `"previousTab"`, `"quickOpen"`, `"redo"`, `"reopenTab"`, `"replace"`, `"revealFile"`, `"save"`, `"saveAll"`, `"selectAll"`, `"selectAllOccurrences"`, `"selectBrackets"`, `"selectLine"`, `"selectNextOccurrence"`, `"shrinkSelection"`, `"sortLinesAscending"`, `"sortLinesDescending"`, `"splitSelection"`, `"switchTest"`, `"toggleBranchPanel"`, `"toggleComment"`, `"toggleFileBlame"`, `"toggleGitView"`, `"toggleLineBlame"`, `"toggleProblems"`, `"toggleWordWrap"`, `"trimWhitespace"`, `"undo"`, `"uppercase"`
 
+### permissions.processes
+
+`object` · API 7. Interactive JSON lines programs scoped to an open WebView. Each runs with the user's full access · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
+
+### permissions.processes.*
+
+`array` · `minItems` `1`
+
+### permissions.processes.*[]
+
+`string`
+
 ### permissions.programs
 
 `object` · Programs for ctx.exec, each as a list with the program and its arguments. The user sees all of it. Use a name on PATH, or ./name for a file in the project. There is no shell. At most 300 bytes each · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
@@ -336,7 +368,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ### permissions.accounts.*
 
-`object` · Required fields are `title`, `whoami` · Only listed fields are allowed
+`object` · Required fields are `title` · Only listed fields are allowed
 
 ### permissions.accounts.*.title
 
@@ -345,6 +377,18 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### permissions.accounts.*.server
 
 `string` · The API's host name with an optional port. Without it, the user enters one
+
+### permissions.accounts.*.apiKey
+
+`object` · API 8. Quack stores a bearer key shared across projects. Each project must approve automatic POST requests to these exact HTTPS paths · Required fields are `post` · Only listed fields are allowed
+
+### permissions.accounts.*.apiKey.post
+
+`array` · `minItems` `1` · `maxItems` `8` · `uniqueItems` `true`
+
+### permissions.accounts.*.apiKey.post[]
+
+`string` · `pattern` `^/[a-zA-Z0-9._~-]+(/[a-zA-Z0-9._~-]+)*$` · `maxLength` `160`
 
 ### permissions.accounts.*.whoami
 
@@ -391,6 +435,11 @@ The schema also checks combinations of fields. See [API versions and entry point
   },
   "then": {
     "anyOf": [
+      {
+        "required": [
+          "inlineHints"
+        ]
+      },
       {
         "required": [
           "commands"
@@ -447,6 +496,83 @@ The schema also checks combinations of fields. See [API versions and entry point
     }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "api": {
+            "maximum": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "accounts": {
+                "additionalProperties": {
+                  "not": {
+                    "required": [
+                      "apiKey"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "webviews"
+            ]
+          },
+          {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "required": [
+                  "processes"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "webviews",
+          "main"
+        ],
+        "properties": {
+          "api": {
+            "minimum": 7
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "inlineHints"
+        ]
+      },
+      "then": {
+        "required": [
+          "main"
+        ],
+        "properties": {
+          "api": {
+            "minimum": 6
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {

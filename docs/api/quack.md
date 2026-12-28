@@ -4,7 +4,7 @@ Import these namespaces from `"quack"`. See also [command context](context.md) a
 
 > Generated from the latest stable Quack SDK. [All guides](../README.md)
 
-The API of Quack extensions, versions 1 through 5.
+The API of Quack extensions, versions 1 through 7.
 
 Quack never waits for an extension. An extension starts when the user runs
 one of its commands or opens one of its views, every call returns a promise, and events arrive after
@@ -28,6 +28,16 @@ export function activate(): void {
   commands.register("hello", { run: () => ui.notify("Hello") })
 }
 ```
+
+## webviews
+
+### webviews.register
+
+```ts
+function register(id: string, provider: WebViewProvider): Disposable
+```
+
+API 7. Register a webviews entry during activate. Package its assets inline in the HTML.
 
 ## views
 
@@ -66,6 +76,28 @@ function refresh(id: string): Promise<void>
 ```
 
 Asks for the rows again if the view is open. Selected and expanded items stay. At most 4 times a second.
+
+## inlineHints
+
+### inlineHints.register
+
+```ts
+function register(provider: InlineHintProvider): Disposable
+```
+
+Declare "inlineHints": true in quack.json (API 6). Only the provider
+chosen for this project runs. Tab applies a suggestion and cycles
+through alternatives. Escape dismisses it. Quack applies the edit.
+
+```ts
+inlineHints.register({
+  async provide(ctx) {
+    if (ctx.language !== "go") return []
+    const { beforeCursor } = await ctx.readLines({ beforeLines: 0, afterLines: 0 })
+    return beforeCursor.endsWith("if err != nil {") ? [{ text: "\n\treturn err\n}" }] : []
+  },
+})
+```
 
 ## documents
 
@@ -162,8 +194,10 @@ Needs `"project": "read"`.
 
 ## accounts
 
-Logins that the user chose for this project. quack.json describes each
-account, see `"accounts"` in its schema. Extensions never see a token.
+Project logins and shared API keys. Declare each service in permissions.accounts.
+For API 8 keys use { title: "Example", server: "api.example.com",
+apiKey: { post: ["/complete"] } }. Each project approves automatic use
+separately. Extensions never see a token.
 
 ### accounts.current
 
@@ -179,7 +213,7 @@ The chosen login, or null. It isn't checked before the first request.
 function signOut(account: string): Promise<void>
 ```
 
-Forgets the login in this project.
+Forgets the project login. For API 8 apiKey accounts, removes the shared key across all projects.
 
 ## git
 
