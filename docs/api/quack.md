@@ -4,7 +4,7 @@ Import these namespaces from `"quack"`. See also [command context](context.md) a
 
 > Generated from the latest stable Quack SDK. [All guides](../README.md)
 
-The API of Quack extensions, versions 1, 2 and 3.
+The API of Quack extensions, versions 1 through 5.
 
 Quack never waits for an extension. An extension starts when the user runs
 one of its commands or opens one of its views, every call returns a promise, and events arrive after
@@ -246,6 +246,25 @@ function remove(key: string): Promise<void>
 ```
 
 ## ui
+
+### ui.setAnnotations
+
+```ts
+function setAnnotations(batch: { readonly path: string; readonly revision: string; readonly marks: readonly Annotation[] } | null): Promise<void>
+```
+
+API 5. Replace this extension's annotations on one loaded text document.
+Needs document read. Use the revision from documents.read. A changed
+document rejects the call with StaleDocument. Editing, closing the file
+or stopping the host clears the marks. Pass null to clear all your files.
+Up to 10,000 highlighted lines per call (each range counts once per
+line it touches), with at most 32 marks per line. A range's label goes
+on its first line. Marks never change layout, selection or diagnostics.
+
+```ts
+const { revision } = await documents.read(path)
+await ui.setAnnotations({ path, revision, marks: [{ line: 0, color: "green", label: "1 hit" }] })
+```
 
 ### ui.notify
 

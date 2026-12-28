@@ -17,7 +17,7 @@ Adds a test. Each one gets a new extension and an empty fake editor.
 ## run
 
 ```ts
-function run(command: string): Promise<void>
+function run(command: string, target?: CommandTarget): Promise<void>
 ```
 
 Runs a command like the user would, and fails if the command fails.
@@ -136,6 +136,14 @@ readonly targets: readonly (ProgramTarget | undefined)[]
 readonly formats: readonly string[]
 ```
 
+### editor.annotations
+
+```ts
+annotations(path: string): readonly Annotation[]
+```
+
+This extension's current annotations on a document.
+
 ### editor.problems
 
 ```ts
@@ -171,7 +179,7 @@ Sets the response to a request, in place of an earlier one. A request without on
 ### editor.answer
 
 ```ts
-answer(value: string | undefined): void
+answer(value: string | readonly string[] | undefined): void
 ```
 
 Answers the next `pick` with the label of an item, or the next `prompt` with a text. The answer to `signIn` is the account name, and to `send` it is "send". Undefined closes any of them.
@@ -257,7 +265,37 @@ readonly opened: readonly { readonly path: string; readonly position?: Position 
 ### editor.pages
 
 ```ts
-readonly pages: readonly { readonly title: string; readonly markdown: string }[]
+readonly pages: readonly ExtensionPage[]
+```
+
+### editor.copied
+
+```ts
+readonly copied: readonly string[]
+```
+
+### editor.previews
+
+```ts
+readonly previews: readonly EditPreview[]
+```
+
+### editor.setDiagnostics
+
+```ts
+setDiagnostics(items: readonly Problem[]): void
+```
+
+### editor.setSymbols
+
+```ts
+setSymbols(items: readonly DocumentSymbol[]): void
+```
+
+### editor.setGitDiff
+
+```ts
+setGitDiff(result: GitDiff): void
 ```
 
 ### editor.refreshed
