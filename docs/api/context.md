@@ -12,6 +12,14 @@ moves on. Read-only scans can finish while the user continues editing.
 File, text, symbol and Git scans share one slot per window and a 10 second timeout.
 Results are capped at 1,000 items or 512 KiB of paths and excerpts.
 
+### ctx.showWebView
+
+```ts
+showWebView(id: string, options?: { readonly location?: "right" | "tab" }): Promise<WebView>
+```
+
+API 7. Open, reveal or move a registered WebView. The page starts asynchronously.
+
 ### ctx.target
 
 ```ts
@@ -217,6 +225,8 @@ signIn(account: string, options?: { readonly server?: string }): Promise<Login |
 
 Lets the user choose a login for this project. Quack asks for it, checks
 whose it is and keeps the token, which the extension never sees.
+API 8: for an apiKey account, set or replace the shared key using
+Quack's masked prompt. Each project must approve use separately.
 
 **Parameter** `account` from `"accounts"` in permissions
 
