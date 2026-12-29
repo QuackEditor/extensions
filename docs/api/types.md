@@ -238,6 +238,23 @@ interface EditPreview {
 }
 ```
 
+## OutputChannel
+
+```ts
+interface OutputChannel {
+  append(text: string, location?: { path: string; position?: Position }): Promise<void>
+  replace(text: string, location?: { path: string; position?: Position }): Promise<void>
+  clear(): Promise<void>
+  /** Reveal without taking keyboard focus. Fails with UserMoved like showView. */
+  show(): Promise<void>
+}
+```
+
+API 11. Project-local, named output. Await writes in order. Each write
+accepts up to 256 KiB of text with ANSI SGR styling. Other terminal
+controls are ignored. Styles reset between writes. History keeps the latest 10,000 lines, 1 MiB and 16,384 style changes at most.
+Attach a project location to make the written lines clickable.
+
 ## ProgramTarget
 
 ```ts
@@ -309,6 +326,7 @@ interface CommandHandler {
 
 ```ts
 type Icon =
+  | "flask" | "play" | "file-play" | "cursor" | "refresh" | "trash" | "output"
   | "branch" | "check" | "clock" | "close" | "commit" | "dot" | "download" | "file" | "folder" | "info"
   | "merge" | "pencil" | "plus" | "search" | "tag" | "upload" | "warning"
 ```
@@ -334,6 +352,8 @@ interface ViewItem {
   readonly color?: Color
   /** Whether the item has children. Quack asks `items` for them once the user expands it. */
   readonly expandable?: boolean
+  /** API 11. Suggest opening this branch. Quack follows one suggestion per list and respects manual collapse. */
+  readonly expanded?: boolean
   /** Entries of the context menu. `action` runs them. At most 20. */
   readonly menu?: readonly { readonly id: string; readonly label: string }[]
 }
@@ -406,10 +426,23 @@ interface WebViewProvider {
 }
 ```
 
+## ViewButton
+
+```ts
+interface ViewButton {
+  readonly command: string
+  readonly icon: Icon
+  readonly tooltip?: string
+  readonly disabled?: boolean
+}
+```
+
 ## ViewProvider
 
 ```ts
 interface ViewProvider {
+  /** API 11. Up to 12 declared commands. Called with the root items on refresh. */
+  buttons?(): readonly ViewButton[]
   /**
    * Returns the rows below `parent`, or the top rows without one. At most
    * 1,000. Quack calls it when the user opens the view or expands an item,

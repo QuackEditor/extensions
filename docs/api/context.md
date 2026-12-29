@@ -12,6 +12,14 @@ moves on. Read-only scans can finish while the user continues editing.
 File, text, symbol and Git scans share one slot per window and a 10 second timeout.
 Results are capped at 1,000 items or 512 KiB of paths and excerpts.
 
+### ctx.output
+
+```ts
+output(name: string): OutputChannel
+```
+
+API 11. Up to 8 channels per extension and 16 per project. Names are 1 to 40 characters.
+
 ### ctx.showWebView
 
 ```ts
@@ -331,7 +339,16 @@ API 2. Apply a declared formatter or toggle format on save for this file type.
 ### ctx.exec
 
 ```ts
-exec(program: string, target?: ProgramTarget): Promise<ExecResult>
+exec(program: string, target?: ProgramTarget, options?: {
+  /** API 11. Append captured output, including any ANSI styling, to this
+   * channel on completion. The returned output stays plain. */
+  output?: string
+  /** API 11. Receive plain output in order, batched at line boundaries.
+   * The last line may lack a newline. Quack awaits each callback before
+   * delivering more. Lines over 256 KiB may be skipped (truncated=true).
+   * The returned output is empty. Cannot be combined with output. */
+  onLines?: (text: string) => void | Promise<void>
+}): Promise<ExecResult>
 ```
 
 Runs a program in the project's folder and waits until it ends. Declare
