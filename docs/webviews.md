@@ -1,6 +1,6 @@
 # WebViews and interactive programs
 
-**API 7 · Linux · local projects.** Use a WebView for an HTML interface that can move between an editor tab and the right sidebar. [Quackie](https://github.com/QuackEditor/quack-ext-ai) keeps a conversation running while you move the chat. For a tree or a Markdown report, see [views and pages](views-and-pages.md).
+**API 7 · Linux · local projects.** Use a WebView for an HTML interface that can move between an editor tab and the right sidebar. [Quackie](https://github.com/QuackEditor/quack-ext-quackie) keeps a conversation running while you move the chat. For a tree or a Markdown report, see [views and pages](views-and-pages.md).
 
 This guide uses the [API 7 SDK](https://github.com/QuackEditor/Quack/blob/20fdefe8b321d4c695dee4bfd01a0bd828ec70cd/extensions/sdk/quack.d.ts). Use matching builds of `quack`, `quack-ext` and `quack-webview`. The [generated reference](api/quack.md) follows stable Quack releases.
 
@@ -139,7 +139,7 @@ Theme changes update the CSS variables `--quack-background`, `--quack-panel`, `-
 - `onMessage(value)` receives one parsed JSON value at a time from standard output. Keep logs on standard error. Each JSON line can be up to 1 MiB. Invalid output ends the program.
 - `await child.stop()` requests termination. The optional `onExit(reason)` reports an exit while the view remains open.
 
-For a real agent, translate specific page actions into protocol requests. [Quackie’s Codex session](https://github.com/QuackEditor/quack-ext-ai/blob/main/src/chat.ts) handles streaming, cancellation and approvals. It keeps the thread ID in the extension and sends presentation state to the page.
+For a real agent, translate specific page actions into protocol requests. [Quackie’s Codex session](https://github.com/QuackEditor/quack-ext-quackie/blob/main/src/chat.ts) handles streaming, cancellation and approvals. It keeps the thread ID in the extension and sends presentation state to the page.
 
 ## editor.webView
 
