@@ -15,10 +15,11 @@ Results are capped at 1,000 items or 512 KiB of paths and excerpts.
 ### ctx.showWebView
 
 ```ts
-showWebView(id: string, options?: { readonly location?: "right" | "tab" }): Promise<WebView>
+showWebView(id: string, options?: { readonly location?: "right" | "tab" | "existing" }): Promise<WebView>
 ```
 
 API 7. Open, reveal or move a registered WebView. The page starts asynchronously.
+API 10. "existing" preserves placement, preferring a free sidebar for a new view.
 
 ### ctx.target
 
