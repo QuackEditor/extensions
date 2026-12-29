@@ -51,7 +51,7 @@ The generator reads the existing manifest, including `id`, `name`, `description`
 }
 ```
 
-Use a PNG or JPEG under 4 MiB for each file, up to six screenshots. For sharp previews, capture at 2× scale with a long edge of up to 2400 pixels. The generator resizes and re-encodes images. Missing metadata falls back to repository owner, license, description and topics. The API number describes compatibility. Put documentation in a root README.md of at most 64 KiB. Quack displays Markdown headings, lists, tables, quotes, code, emphasis and web links. The editor and website ignore embedded HTML and show only declared screenshots.
+Use a PNG or JPEG under 4 MiB for each file, up to three screenshots. For sharp previews, capture at 2× scale with a long edge of up to 2400 pixels. The generator resizes and re-encodes images. Missing metadata falls back to repository owner, license, description and topics. The API number describes compatibility. Put documentation in a root README.md of at most 64 KiB. Quack displays Markdown headings, lists, tables, quotes, code, emphasis and web links. The editor and website show the screenshots listed in `quack.json` as a small gallery above the README. Use `![Description](assets/sidebar.jpg)` to show the same image or additional images inline. Standalone `<img>` tags also work in listing READMEs.
 
 ## Submit to the directory
 
