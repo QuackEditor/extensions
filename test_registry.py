@@ -146,6 +146,7 @@ class RegistryTests(unittest.TestCase):
         self.manifest["screenshots"] = ["preview.png"]
         with patch.object(r, "api", self.fake):
             entry = r.collect(self.entry, self.root)
+        self.assertEqual(entry["screenshotPaths"], ["preview.png"])
         normal, = entry["screenshots"]
         hi = entry["screenshots2x"][normal]
         for digest, width in [(normal, 800), (hi, 1600)]:
