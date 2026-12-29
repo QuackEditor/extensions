@@ -30,13 +30,19 @@ function provideHints(language: string, trigger?: "automatic" | "manual"): Promi
 
 Ask the provider at the active fake document's main caret.
 
+## buttons
+
+```ts
+function buttons(view: string): Promise<import("quack").ViewButton[]>
+```
+
+Asks a view for its rows, like opening it or expanding `parent` would.
+
 ## items
 
 ```ts
 function items(view: string, parent?: string): Promise<ViewItem[]>
 ```
-
-Asks a view for its rows, like opening it or expanding `parent` would.
 
 ## openItem
 
@@ -287,10 +293,30 @@ readonly requests: readonly { readonly account: string; readonly url: string; re
 readonly notices: readonly { readonly text: string; readonly level: "info" | "warning" }[]
 ```
 
+### editor.sounds
+
+```ts
+readonly sounds: readonly ("completion" | "notification" | "warning")[]
+```
+
+Requested cues in order. Tests never open an audio device.
+
 ### editor.opened
 
 ```ts
 readonly opened: readonly { readonly path: string; readonly position?: Position }[]
+```
+
+### editor.output
+
+```ts
+output(name: string): string
+```
+
+### editor.shownOutput
+
+```ts
+readonly shownOutput?: string
 ```
 
 ### editor.pages

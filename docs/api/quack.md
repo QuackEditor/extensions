@@ -308,6 +308,16 @@ function notify(text: string, level?: "info" | "warning"): Promise<void>
 
 Shows a short message for four seconds, without taking the focus.
 
+### ui.playSound
+
+```ts
+function playSound(name?: "completion" | "notification" | "warning"): Promise<void>
+```
+
+API 12. Request a short built-in chime. Defaults to "completion".
+Resolves when the editor handles the request. Unavailable audio and
+repeat requests within one second are silently skipped.
+
 ### ui.setStatus
 
 ```ts

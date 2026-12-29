@@ -56,7 +56,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`
+`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
 
 ## inlineHints
 
@@ -217,6 +217,10 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### views.*.shortcut
 
 `string` · A suggestion such as Ctrl+Alt+K or Ctrl+Alt+K S. It works only while nothing else has it, and the user can change it in Settings · `pattern` `^(((Ctrl\+(Alt\+)?|Alt\+)(Shift\+)?[A-Z0-9]|(Ctrl\+)?(Alt\+)?(Shift\+)?F([1-9]|1[0-2]))( (Ctrl\+)?(Alt\+)?(Shift\+)?[A-Z0-9])?)?$`
+
+### views.*.icon
+
+API 11. Sidebar heading symbol or a small transparent PNG packaged with the extension. Shown at 18 logical pixels
 
 ### views.*.refreshOnFocus
 
