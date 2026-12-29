@@ -197,6 +197,7 @@ def collect(entry, out, expected=None):
         normal = tool("screenshot", raw)
         digest = image(normal)
         result["screenshots"].append(digest)
+        result.setdefault("screenshotPaths", []).append(path)
         hi = tool("screenshot2x", raw)
         if hi != normal and len(hi) <= 2 << 20:
             result.setdefault("screenshots2x", {})[digest] = image(hi)
