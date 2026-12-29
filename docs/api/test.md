@@ -94,6 +94,7 @@ interface FakeResponse {
 
 ```ts
 interface FakeWebView {
+  setVisible(visible: boolean): void
   readonly location: "right" | "tab"
   readonly messages: readonly Json[]
   readonly program: string | undefined
@@ -335,6 +336,12 @@ readonly refreshed: readonly string[]
 ```
 
 The views that were refreshed, in order.
+
+### editor.statusCounts
+
+```ts
+readonly statusCounts: Readonly<Record<string, number>>
+```
 
 ### editor.status
 

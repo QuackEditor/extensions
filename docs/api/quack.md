@@ -4,7 +4,7 @@ Import these namespaces from `"quack"`. See also [command context](context.md) a
 
 > Generated from the latest stable Quack SDK. [All guides](../README.md)
 
-The API of Quack extensions, versions 1 through 7.
+The API of Quack extensions, versions 1 through 10.
 
 Quack never waits for an extension. An extension starts when the user runs
 one of its commands or opens one of its views, every call returns a promise, and events arrive after
@@ -320,6 +320,14 @@ with null. An extension has one label, and it is hidden in a narrow window.
 ```ts
 await ui.setStatus({ text: "3 reviews", command: "reviews" })
 ```
+
+### ui.setStatusCounts
+
+```ts
+function setStatusCounts(counts: Readonly<Record<string, number>>): Promise<void>
+```
+
+API 10. Replace the extension's foreground statusBar counts. Zero hides an item.
 
 ### ui.setProblems
 

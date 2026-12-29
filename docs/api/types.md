@@ -339,6 +339,32 @@ interface ViewItem {
 }
 ```
 
+## BackgroundHandler
+
+```ts
+type BackgroundHandler = (
+  event: { type: "attach" | "detach" } | { type: "input" | "output", message: Json },
+  port: {
+    /** Write a line to the declared program. */
+    send(message: Json): void
+    /** Post a line to the connected WebProcess handler, if present. */
+    post(message: Json): void
+    /** API 10. Update declared process counters. For persistent items pass a
+     * map of opaque keys to revisions. Returns false if saving failed. */
+    setStatus(counts: Readonly<Record<string, number | Readonly<Record<string, string>>>>): boolean
+    /** API 10. Last saved keys and revisions for this process and project. */
+    savedStatus(id: string): Readonly<Record<string, string>> | null
+  }
+) => boolean
+```
+
+API 9, Linux. Export a synchronous handle function from the .ts entry in
+permissions.backgroundProcesses. It runs in a separate runtime with no
+editor or storage APIs. Each message is JSON, up to 1 MiB. Return true
+while work should continue with no view. Return false to exit when idle.
+Attach and detach occur on each connection. A new editor can reconnect
+to the same project, extension, grant and program after a restart.
+
 ## WebProcess
 
 ```ts
@@ -349,17 +375,20 @@ interface WebProcess {
 }
 ```
 
-API 7. One approved JSON lines process per live WebView.
+API 7. One approved JSON lines connection per live WebView.
 
 ## WebView
 
 ```ts
 interface WebView {
+  /** API 10. True when displayed, independently of keyboard focus. */
+  readonly visible: boolean
+  onVisibilityChange(handler: (visible: boolean) => void): Disposable
   /** Send up to 256 KiB of JSON after onOpen. */
   postMessage(message: Json): Promise<void>
   /** Moving the view leaves it, its page and its process alive. */
   onDispose(handler: () => void): Disposable
-  /** Runs the exact permissions.processes command in this project until stopped or closed. */
+  /** Runs the approved command until stopped or closed. API 9 background processes can reattach. */
   startProcess(id: string, handler: {
     onMessage(message: Json): void | Promise<void>
     onExit?(reason: string): void | Promise<void>
@@ -427,6 +456,8 @@ interface InlineHintLines {
 
 ```ts
 interface InlineHintContext {
+  /** One indentation level for this draft, a tab or spaces. Older hosts may omit it. */
+  readonly indentUnit?: string
   /** API 8. Opaque identity for this open draft, stable across revisions in this window. */
   readonly draftId: string
   /** Project-relative path, omitted for untitled drafts. */

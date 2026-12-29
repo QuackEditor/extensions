@@ -48,7 +48,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## screenshots
 
-`array` · `maxItems` `6`
+`array` · `maxItems` `3`
 
 ## screenshots[]
 
@@ -56,7 +56,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`
+`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`
 
 ## inlineHints
 
@@ -109,6 +109,46 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### snippets.*.*
 
 `string` · `minLength` `1`
+
+## statusBar
+
+`object` · API 10. Clickable counters updated by the extension or a background process · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `12`
+
+### statusBar.*
+
+`object` · Required fields are `icon`, `command` · Only listed fields are allowed
+
+### statusBar.*.icon
+
+`"branch"`, `"check"`, `"clock"`, `"close"`, `"commit"`, `"dot"`, `"download"`, `"file"`, `"folder"`, `"info"`, `"merge"`, `"pencil"`, `"plus"`, `"search"`, `"tag"`, `"upload"`, `"warning"`
+
+### statusBar.*.color
+
+`"blue"`, `"green"`, `"purple"`, `"red"`, `"yellow"`
+
+### statusBar.*.command
+
+`string`
+
+### statusBar.*.tooltip
+
+`string` · `maxLength` `100`
+
+### statusBar.*.priority
+
+`integer` · Higher numbers stay visible longer
+
+### statusBar.*.order
+
+`integer` · Left to right, lowest first
+
+### statusBar.*.process
+
+`string` · ID in permissions.backgroundProcesses. Omit for ui.setStatusCounts
+
+### statusBar.*.persistent
+
+`boolean` · Count saved key and revision pairs. Requires a process
 
 ## commands
 
@@ -265,6 +305,14 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### permissions.commands[]
 
 `"addCursorAbove"`, `"addCursorBelow"`, `"deleteLine"`, `"duplicateLineDown"`, `"duplicateLineUp"`, `"expandSelection"`, `"find"`, `"findInProject"`, `"findNext"`, `"findPrevious"`, `"goBack"`, `"goForward"`, `"goToLastEdit"`, `"goToLine"`, `"goToMatchingBracket"`, `"goToSymbol"`, `"indentWithSpaces"`, `"indentWithTabs"`, `"insertLineAbove"`, `"insertLineBelow"`, `"joinLines"`, `"lastTab"`, `"lowercase"`, `"moveLineDown"`, `"moveLineUp"`, `"newTab"`, `"nextChangedFile"`, `"nextGitChange"`, `"nextTab"`, `"previousChangedFile"`, `"previousGitChange"`, `"previousTab"`, `"quickOpen"`, `"redo"`, `"reopenTab"`, `"replace"`, `"revealFile"`, `"save"`, `"saveAll"`, `"selectAll"`, `"selectAllOccurrences"`, `"selectBrackets"`, `"selectLine"`, `"selectNextOccurrence"`, `"shrinkSelection"`, `"sortLinesAscending"`, `"sortLinesDescending"`, `"splitSelection"`, `"switchTest"`, `"toggleBranchPanel"`, `"toggleComment"`, `"toggleFileBlame"`, `"toggleGitView"`, `"toggleLineBlame"`, `"toggleProblems"`, `"toggleWordWrap"`, `"trimWhitespace"`, `"undo"`, `"uppercase"`
+
+### permissions.backgroundProcesses
+
+`object` · API 9. Map a declared process ID to its TypeScript handler. May keep working after the view or editor closes · `maxProperties` `10`
+
+### permissions.backgroundProcesses.*
+
+`string` · `pattern` `[.]ts$`
 
 ### permissions.processes
 
@@ -496,6 +544,46 @@ The schema also checks combinations of fields. See [API versions and entry point
     }
   },
   "allOf": [
+    {
+      "if": {
+        "required": [
+          "statusBar"
+        ]
+      },
+      "then": {
+        "properties": {
+          "api": {
+            "minimum": 10
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "required": [
+              "backgroundProcesses"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "api": {
+            "minimum": 9
+          },
+          "permissions": {
+            "required": [
+              "processes"
+            ]
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {
