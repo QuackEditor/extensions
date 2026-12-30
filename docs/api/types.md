@@ -352,6 +352,8 @@ interface ViewItem {
   readonly color?: Color
   /** Whether the item has children. Quack asks `items` for them once the user expands it. */
   readonly expandable?: boolean
+  /** API 13. On expandable items, click the label or press Enter to open. The arrow still toggles children. */
+  readonly openOnClick?: boolean
   /** API 11. Suggest opening this branch. Quack follows one suggestion per list and respects manual collapse. */
   readonly expanded?: boolean
   /** Entries of the context menu. `action` runs them. At most 20. */

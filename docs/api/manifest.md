@@ -56,7 +56,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
+`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`
 
 ## inlineHints
 
@@ -161,6 +161,10 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### commands.*.title
 
 `string` · Shown in the command palette after the name of the extension · `minLength` `1` · `maxLength` `80`
+
+### commands.*.icon
+
+Built-in context menu icon, for example flask. Defaults to the native icon of a single sidebar view, otherwise the extension symbol
 
 ### commands.*.menus
 
