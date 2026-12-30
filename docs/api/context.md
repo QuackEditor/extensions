@@ -340,7 +340,7 @@ API 2. Apply a declared formatter or toggle format on save for this file type.
 ### ctx.exec
 
 ```ts
-exec(program: string, target?: ProgramTarget, options?: {
+exec(program: string, target?: ProgramTarget | readonly string[], options?: {
   /** API 11. Append captured output, including any ANSI styling, to this
    * channel on completion. The returned output stays plain. */
   output?: string
@@ -357,7 +357,12 @@ it under `"programs"` in permissions, where the user approves the exact
 command, or under `"customPrograms"`, for which the user types one. You
 can also declare a command under targets (API 2). For those commands
 supply a project path and, when declared, literal names. Quack inserts
-the path and builds an anchored filter. No shell, raw arguments or input.
+the path and builds an anchored filter.
+
+API 15. To pass an argument array, declare the executable name in
+`permissions.executables`. Even an empty array requires separate project
+approval. Quack runs the selected file directly without a shell.
+Example: `await ctx.exec("java", ["-version"])`.
 
 It waits for saves in progress first. The user can go on typing or switch
 tabs, and it doesn't fail with "UserMoved". Running
