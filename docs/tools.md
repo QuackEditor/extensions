@@ -45,7 +45,7 @@ An array, even `[]`, requests permission to supply arbitrary arguments. Omitting
 
 Quack resolves names and launches the chosen file directly. Extensions cannot supply a path, working directory or environment. An interpreter can run arbitrary code with the user’s privileges. Prefer a fixed command when possible.
 
-In **Settings > Extensions > Executables and search paths**, users can add `~/.orz/bin` globally and select `/opt/jdk-17/bin/java` for one extension. A server such as JDTLS can have its own `/opt/jdk-21/bin` search path and `JAVA_HOME=/opt/jdk-21`. Only the server gets those environment changes.
+In **Settings > Project tools > Executables and search paths**, users can add `~/.orz/bin` globally and select `/opt/jdk-17/bin/java` for one extension. A server such as JDTLS can have its own `/opt/jdk-21/bin` search path and `JAVA_HOME=/opt/jdk-21`. Only the server gets those environment changes.
 
 ## Test targets and drafts
 
