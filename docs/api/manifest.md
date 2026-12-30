@@ -56,7 +56,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`
+`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`, `14`
 
 ## inlineHints
 
@@ -165,6 +165,10 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 ### commands.*.icon
 
 Built-in context menu icon, for example flask. Defaults to the native icon of a single sidebar view, otherwise the extension symbol
+
+### commands.*.sidebar
+
+`boolean` · API 14. List this command in the empty right sidebar with the extension icon. The handler opens a declared WebView on the right
 
 ### commands.*.menus
 
@@ -552,6 +556,33 @@ The schema also checks combinations of fields. See [API versions and entry point
     }
   },
   "allOf": [
+    {
+      "if": {
+        "not": {
+          "required": [
+            "webviews"
+          ],
+          "properties": {
+            "api": {
+              "minimum": 14
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "commands": {
+            "additionalProperties": {
+              "properties": {
+                "sidebar": {
+                  "const": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "if": {
         "required": [
