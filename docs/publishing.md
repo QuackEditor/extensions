@@ -25,7 +25,7 @@ The first release uses the manifest version. After that, the workflow looks at c
 | `feat(menu): add a command`, `fix!: change the output` or a `BREAKING CHANGE:` footer | `0.2.0` |
 | Only documentation, tests, CI or other changes without a release prefix | No release |
 
-Use the prefix in the final commit message when squash merging. A higher version set in the manifest takes precedence on the next release. When the workflow needs to update `quack.json`, it makes a version commit just for the tag. Your default branch stays unchanged. Direct Git installs see the version on that branch. The directory uses the tagged version.
+Use the prefix in the final commit message when squash merging. A higher version set in the manifest takes precedence on the next release. When the workflow needs to update `quack.json`, it commits the tested version to the default branch and tags that same commit. Folder and direct Git installs then show the published version. Branch rules must allow the workflow to push the version commit. If another push gets there first, the workflow leaves the newer commits in place and the next run checks them.
 
 To retry a failed build, run **Release** from the Actions tab on your default branch. The workflow checks for an existing tag before publishing again. Listing a repository in the directory still requires a [submission](#submit-to-the-directory).
 

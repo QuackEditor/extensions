@@ -75,8 +75,10 @@ def plan():
     return tag, revisions, text
 
 
-def api(endpoint, **data):
+def api(endpoint, *, method=None, **data):
     command = ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{endpoint}"]
+    if method:
+        command += ["--method", method]
     if data:
         command += ["--input", "-"]
     return json.loads(subprocess.check_output(command, input=json.dumps(data) if data else None, text=True))
@@ -94,11 +96,15 @@ def publish():
         raise ValueError("Release base changed. Re-run checks before publishing.")
     target = head
     if text.encode() != Path("quack.json").read_bytes():
-        # Create an unreferenced commit. GitHub creates the tag along with the
-        # release, so a failed publication doesn't consume a version in the registry.
+        # Advance the tested branch before creating the tag. A concurrent push
+        # rejects the fast-forward and leaves the version available for the next run.
         tree = api("git/trees", base_tree=git("rev-parse", "HEAD^{tree}"), tree=[
             dict(path="quack.json", mode="100644", type="blob", content=text)])
         target = api("git/commits", tree=tree["sha"], parents=[head], message=f"chore: release {tag}")["sha"]
+        ref = os.environ["GITHUB_REF"]
+        if not ref.startswith("refs/heads/"):
+            raise ValueError("Expected a branch ref")
+        api(f"git/{ref}", method="PATCH", sha=target, force=False)
     notes = git("log", "--no-merges", "--format=- %s (%h)", revisions)
     release = api("releases", tag_name=tag, target_commitish=target, name=tag, body=notes)
     print(release["html_url"])
