@@ -304,7 +304,7 @@ Requested cues in order. Tests never open an audio device.
 ### editor.opened
 
 ```ts
-readonly opened: readonly { readonly path: string; readonly position?: Position }[]
+readonly opened: readonly { readonly path: string; readonly position?: Position | { readonly symbol: string } }[]
 ```
 
 ### editor.output
