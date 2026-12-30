@@ -188,10 +188,11 @@ API 3. Expand a template at one caret or selection. Up to 64 KiB and 1,000 field
 ### ctx.open
 
 ```ts
-open(path: string, position?: Position): Promise<void>
+open(path: string, position?: Position | { readonly symbol: string }): Promise<void>
 ```
 
-Opens a file of the project in a tab.
+Opens a file of the project in a tab. API 13 accepts { symbol: "TestCart" }
+to jump to the first exact declaration in the current draft, like Quick Open.
 
 **Parameter** `path` relative to the project, with forward slashes
 
