@@ -60,7 +60,7 @@ class ReleaseTests(unittest.TestCase):
         # Use local Git objects in place of GitHub's tree, commit and release endpoints.
         def api(endpoint, **data):
             if endpoint == "commits/HEAD":
-                return {"sha": head}
+                return {"sha": r.git("rev-parse", "main")}
             if endpoint == "git/trees":
                 self.assertEqual(data["base_tree"], r.git("rev-parse", "HEAD^{tree}"))
                 self.assertEqual(data["tree"], [dict(path="quack.json", mode="100644", type="blob", content=text)])
@@ -72,19 +72,49 @@ class ReleaseTests(unittest.TestCase):
             if endpoint == "git/commits":
                 self.assertEqual(data["parents"], [head])
                 return {"sha": r.git("commit-tree", data["tree"], "-p", head, "-m", data["message"])}
+            if endpoint == "git/refs/heads/main":
+                self.assertEqual(data["method"], "PATCH")
+                self.assertIs(data["force"], False)
+                r.git("merge", "--ff-only", data["sha"])
+                return {}
             self.assertEqual(endpoint, "releases")
+            self.assertEqual(data["target_commitish"], r.git("rev-parse", "main"))
             self.assertEqual(data["tag_name"], tag)
             self.assertIn("feat: word count", data["body"])
             r.git("tag", tag, data["target_commitish"])
             return {"html_url": tag}
 
-        with patch.dict(os.environ, GITHUB_SHA=head, TAG=tag), patch.object(r, "api", api):
+        with patch.dict(os.environ, GITHUB_SHA=head, GITHUB_REF="refs/heads/main", TAG=tag), patch.object(r, "api", api):
             r.publish()
             r.publish()  # A retry cannot create a duplicate.
-        self.assertEqual(r.git("rev-parse", "main"), head)
+        self.assertEqual(r.git("rev-parse", "main"), r.git("rev-parse", tag))
+        self.assertEqual(r.git("rev-parse", "main^"), head)
+        self.assertFalse(r.plan()[0])
         self.assertEqual(json.loads(r.git("show", tag + ":quack.json"))["version"], "1.11.0")
         self.commit("fix: off by one")
         self.assertEqual(r.plan()[0], "v1.11.1")
+
+    def test_concurrent_push_blocks_tag_creation(self):
+        r.git("tag", "v0.1.0")
+        head = self.commit("fix: off by one")
+        with patch.dict(os.environ, GITHUB_SHA=head, GITHUB_REF="refs/heads/stable", TAG="v0.1.1"), patch.object(r, "api") as api:
+            api.side_effect = [{"sha": head}, {"sha": "tree"}, {"sha": "target"}, RuntimeError("not a fast-forward")]
+            with self.assertRaisesRegex(RuntimeError, "fast-forward"):
+                r.publish()
+            api.assert_called_with("git/refs/heads/stable", method="PATCH", sha="target", force=False)
+
+    def test_retry_after_branch_update_reuses_version(self):
+        r.git("tag", "v0.1.0")
+        self.commit("fix: off by one")
+        tag, _, text = r.plan()
+        self.path.write_text(text)
+        head = self.commit(f"chore: release {tag}")
+        with patch.dict(os.environ, GITHUB_SHA=head, TAG=tag), patch.object(r, "api") as api:
+            api.side_effect = [{"sha": head}, {"html_url": tag}]
+            r.publish()
+            self.assertEqual(api.call_args.args, ("releases",))
+            self.assertEqual(api.call_args.kwargs["target_commitish"], head)
+            self.assertEqual(api.call_args.kwargs["tag_name"], "v0.1.1")
 
     def test_stale_results_cannot_publish(self):
         r.git("tag", "v1.0.0")
