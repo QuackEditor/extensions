@@ -16,6 +16,7 @@ Count Words needs only `"documents": "read"`. It counts unsaved edits. Reading f
 | `"git": "read"` | Read the names of branches and remotes. Listing changed paths and reading diffs also need project read access |
 | `"git": "checkout"` | Also fetch a ref into a local branch, switch to it and show the push review |
 | `"commands": ["save", "undo"]` | Run these commands of Quack with `ctx.run` |
+| `"executables": ["java"]` | [Supply arguments](tools.md#pass-arguments-to-an-executable) to an individually approved executable in this project (API 15) |
 | `"programs": { "check": ["make", "check"] }` | Run this program, with exactly these arguments, with `ctx.exec` |
 | `"processes": { "echo": ["cat"] }` | Start a fixed interactive program for a [WebView](webviews.md#webprocess), send JSON lines and read its replies (API 7) |
 | `"targets": { "file": ["bun", "test", "{file}"] }` | Run a fixed command with a checked project path and optional test names (API 2) |

@@ -28,6 +28,25 @@ if (truncated || (code !== 0 && !problems.length)) await ui.notify("Check the to
 
 > A program runs with your full access to the computer, like in a terminal. A command such as `npm run build` runs whatever the project says, so allow it only in projects that you trust.
 
+## Pass arguments to an executable
+
+Use API 15 when the extension must supply arguments. Declare simple names in `quack.json`.
+
+```json
+{ "api": 15, "permissions": { "executables": ["java", "javac"] } }
+```
+
+```ts
+const result = await ctx.exec("javac", ["-d", "build", "src/Main.java"])
+if (result.code === 0) await ctx.exec("java", ["-cp", "build", "Main"])
+```
+
+An array, even `[]`, requests permission to supply arbitrary arguments. Omitting it keeps the existing program ID behavior. Each executable needs separate approval for that extension and project. The editor asks on first use and when the path or symlink target changes. Handle `PermissionDenied` and `NotFound` without retrying in a loop.
+
+Quack resolves names and launches the chosen file directly. Extensions cannot supply a path, working directory or environment. An interpreter can run arbitrary code with the user’s privileges. Prefer a fixed command when possible.
+
+In **Settings > Project tools > Executables and search paths**, users can add `~/.orz/bin` globally and select `/opt/jdk-17/bin/java` for one extension. A server such as JDTLS can have its own `/opt/jdk-21/bin` search path and `JAVA_HOME=/opt/jdk-21`. Only the server gets those environment changes.
+
 ## Test targets and drafts
 
 Use API 2 or later for `targets` and `formatters`. Earlier editors show an incompatible listing before installation. Put these targets under `permissions`.
@@ -60,7 +79,7 @@ Add the formatter list under `permissions`. The user installs the formatting too
 ] }
 ```
 
-Use `ctx.format("document")`, `ctx.format("selection")` or `ctx.format("toggleOnSave")` from a command. Quack chooses among matching suffixes by searching for the closest declared config, starting beside the file. A spec like `package.json#prettier` requires that JSON key. Declaration order breaks ties and sets the order for installed tools when there is no config. `local` checks ancestor `node_modules/.bin` directories inside the project before PATH. Only approve projects whose tools and plugins you trust.
+Use `ctx.format("document")`, `ctx.format("selection")` or `ctx.format("toggleOnSave")` from a command. Quack chooses among matching suffixes by searching for the closest declared config, starting beside the file. A spec like `package.json#prettier` requires that JSON key. Declaration order breaks ties and sets the order for installed tools when there is no config. The legacy `local` flag no longer enables automatic discovery. Users must select project executables explicitly. Only approve projects whose tools and plugins you trust.
 
 A tool reads the draft on stdin and writes the replacement on stdout. Send messages to stderr. `{path}` expands to the absolute filename. With `fragment` it receives just the selected text. Alternatively `range` appends arguments to a full-document call. Use `{start}` and `{end}` for zero-based UTF-16 offsets, `{startByte}` and `{length}` for byte offsets and lengths, or `{first}` and `{last}` for one-based inclusive lines. Quack rejects changes outside the selection. Without either mode a formatter supports only whole documents.
 
