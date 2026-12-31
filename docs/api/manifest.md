@@ -56,7 +56,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`, `14`
+`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`, `14`, `15`
 
 ## inlineHints
 
@@ -248,7 +248,7 @@ API 11. Sidebar heading symbol or a small transparent PNG packaged with the exte
 
 ### languageServers.*.command
 
-`array` · The program and its arguments. It must speak LSP over its input and output, which often needs --stdio. Use a name on PATH, or ./name for a file in the project. There is no shell. At most 300 bytes, all of which the user sees · `minItems` `1`
+`array` · The program and its arguments. It must speak LSP over its input and output, which often needs --stdio. Use a program name. Legacy ./name entries require explicit project selection. There is no shell. At most 300 bytes, all of which the user sees · `minItems` `1`
 
 ### languageServers.*.command[]
 
@@ -338,6 +338,14 @@ API 11. Sidebar heading symbol or a small transparent PNG packaged with the exte
 
 `string`
 
+### permissions.executables
+
+`array` · API 15. Request permission to run each named executable with arbitrary arguments. Requires separate approval per project · `maxItems` `10` · `uniqueItems` `true`
+
+### permissions.executables[]
+
+`string` · `pattern` `^[a-zA-Z0-9_]([a-zA-Z0-9_+.-]*[a-zA-Z0-9_+-])?$`
+
 ### permissions.programs
 
 `object` · Programs for ctx.exec, each as a list with the program and its arguments. The user sees all of it. Use a name on PATH, or ./name for a file in the project. There is no shell. At most 300 bytes each · Names must match `^[a-z][a-zA-Z0-9-]*$` · `maxProperties` `10`
@@ -408,7 +416,7 @@ API 11. Sidebar heading symbol or a small transparent PNG packaged with the exte
 
 ### permissions.formatters[].local
 
-`boolean` · Prefer a project node_modules/.bin executable
+`boolean` · Legacy flag. Users must explicitly select project executables
 
 ### permissions.formatters[].fragment
 
@@ -556,6 +564,27 @@ The schema also checks combinations of fields. See [API versions and entry point
     }
   },
   "allOf": [
+    {
+      "if": {
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "required": [
+              "executables"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "api": {
+            "minimum": 15
+          }
+        }
+      }
+    },
     {
       "if": {
         "not": {

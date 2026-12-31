@@ -167,6 +167,14 @@ The programs that `ctx.exec` was asked to run, in order.
 readonly targets: readonly (ProgramTarget | undefined)[]
 ```
 
+### editor.argv
+
+```ts
+readonly argv: readonly (readonly string[] | undefined)[]
+```
+
+Argument arrays passed to exec, or undefined for a fixed command.
+
 ### editor.formats
 
 ```ts
