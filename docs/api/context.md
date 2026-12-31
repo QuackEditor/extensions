@@ -211,6 +211,14 @@ API 4 adds native action buttons for declared commands and project locations.
 await ctx.showPage({ title: "Issue 12", markdown: `# ${issue.title}\n\n${issue.body}` })
 ```
 
+### ctx.showDiff
+
+```ts
+showDiff(diff: ExtensionDiff): Promise<void>
+```
+
+API 16. Open a native, read-only diff with optional line comments.
+
 ### ctx.showView
 
 ```ts

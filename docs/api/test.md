@@ -100,6 +100,8 @@ interface FakeResponse {
 
 ```ts
 interface FakeWebView {
+  /** Last title requested, or undefined before setTitle. */
+  readonly title: string | undefined
   setVisible(visible: boolean): void
   readonly location: "right" | "tab"
   readonly messages: readonly Json[]
@@ -331,6 +333,12 @@ readonly shownOutput?: string
 
 ```ts
 readonly pages: readonly ExtensionPage[]
+```
+
+### editor.diffs
+
+```ts
+readonly diffs: readonly ExtensionDiff[]
 ```
 
 ### editor.copied

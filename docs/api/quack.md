@@ -4,7 +4,7 @@ Import these namespaces from `"quack"`. See also [command context](context.md) a
 
 > Generated from the latest stable Quack SDK. [All guides](../README.md)
 
-The API of Quack extensions, versions 1 through 10.
+The API of Quack extensions, versions 1 through 16.
 
 Quack never waits for an extension. An extension starts when the user runs
 one of its commands or opens one of its views, every call returns a promise, and events arrive after
@@ -229,6 +229,18 @@ Needs `"git": "read"`.
 
 ## http
 
+### http.image
+
+```ts
+function image(url: string, options?: CallOptions): Promise<string>
+```
+
+API 16. Fetch a small public PNG, JPEG or WebP as a base64 data URL for
+an image in a WebView. No login, cookies or custom headers. The URL and
+redirects must use HTTPS hosts listed in permissions.hosts. Limit of
+128 KiB and 1024 pixels per side. In tests, supply the data URL as the
+body of a GET response with editor.respond.
+
 ### http.fetch
 
 ```ts
@@ -249,7 +261,7 @@ const items = await res.json<{ name: string }[]>()
 
 ## storage
 
-Values that stay after a restart. All windows share them. At most 1 MiB. Not for secrets.
+Values that stay after a restart. Shared across windows unless the user isolates storage for this project. At most 1 MiB. Not for secrets.
 
 ### storage.project
 
