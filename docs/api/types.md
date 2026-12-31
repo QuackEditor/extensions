@@ -188,6 +188,34 @@ interface GitDiff {
 
 A bounded patch for tracked project files. Check truncated and skippedDrafts before treating it as complete.
 
+## ExtensionDiff
+
+```ts
+interface ExtensionDiff {
+  readonly id: string
+  readonly title: string
+  readonly files: readonly DiffFile[]
+}
+```
+
+API 16. A read-only native changes tab. Reuse an ID to replace its contents.
+Up to 500 files, 1 MiB of JSON. Paths are labels only. No checkout or disk reads.
+
+## DiffFile
+
+```ts
+interface DiffFile {
+  readonly path: string
+  readonly previousPath?: string
+  readonly status?: "added" | "modified" | "removed" | "renamed" | "copied"
+  /** Unified hunks starting with @@, without file headers. Up to 3000 rows per file. */
+  readonly patch?: string
+  readonly info?: string
+  /** Zero-based source line. Omit for a file note. Unmatched notes keep their original coordinates. */
+  readonly annotations?: readonly { readonly side?: "old" | "new"; readonly line?: number; readonly author?: string; readonly body: string }[]
+}
+```
+
 ## DocumentSymbol
 
 ```ts
@@ -406,6 +434,9 @@ interface WebView {
   /** API 10. True when displayed, independently of keyboard focus. */
   readonly visible: boolean
   onVisibilityChange(handler: (visible: boolean) => void): Disposable
+  /** API 16. Update this tab and sidebar heading without reopening the view.
+   * Quack displays a single line of up to 160 characters. Pass "" to restore the manifest title. */
+  setTitle(title: string): Promise<void>
   /** Send up to 256 KiB of JSON after onOpen. */
   postMessage(message: Json): Promise<void>
   /** Moving the view leaves it, its page and its process alive. */

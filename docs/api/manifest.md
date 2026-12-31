@@ -56,7 +56,7 @@ Use [the manifest guide](../manifest.md) for a complete `quack.json`. A star in 
 
 ## api
 
-`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`, `14`, `15`
+`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`, `14`, `15`, `16`
 
 ## inlineHints
 
@@ -205,6 +205,10 @@ Built-in context menu icon, for example flask. Defaults to the native icon of a 
 ### webviews.*.title
 
 `string` · `minLength` `1` · `maxLength` `40`
+
+### webviews.*.icon
+
+API 16. Tab symbol or packaged transparent PNG at 18 logical pixels. Defaults to the extension icon
 
 ### webviews.*.entry
 
