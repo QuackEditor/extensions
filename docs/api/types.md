@@ -419,6 +419,8 @@ to the same project, extension, grant and program after a restart.
 
 ```ts
 interface WebProcess {
+  /** Approved local workspace directories, working directory first. Empty outside workspaces. */
+  readonly workspaceFolders?: readonly string[]
   /** Await sends to preserve order. One JSON value per line, up to 1 MiB. */
   send(message: Json): Promise<void>
   stop(): Promise<void>
